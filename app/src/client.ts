@@ -7,12 +7,16 @@ import {
   PublicKey,
   SystemProgram,
   Transaction,
+  TransactionExpiredBlockheightExceededError,
   type TransactionInstruction,
 } from "@solana/web3.js";
 import idlJson from "../../target/idl/stateful_vault.json" with { type: "json" };
 import type { StatefulVault } from "../../target/types/stateful_vault.js";
 import { buildCloseMessage, buildSpendMessage, clusterTagForGenesis, type MessageDomain, StatefulPqKeypair } from "./pq-signer.js";
 import { deriveVaultPdas, type DerivedVaultPdas } from "./simulator.js";
+import { guardLeaf, type UsedIndexStore } from "./index-guard.js";
+
+export type ClassicalKindName = "secp256k1" | "ed25519Owner";
 
 /**
  * ============================================================================
@@ -67,6 +71,7 @@ export interface OnChainVaultState {
   publicSeed: Uint8Array;
   depth: number;
   classicalPublicKey: Uint8Array;
+  classicalKind: ClassicalKindName;
   currentIndex: bigint;
   maxSignatures: bigint;
   bump: number;
@@ -77,8 +82,12 @@ export class StatefulVaultClient {
   public readonly provider: anchor.AnchorProvider;
   public readonly program: Program<StatefulVault>;
 
-  constructor(provider: anchor.AnchorProvider, programIdOverride?: PublicKey) {
+  /** Optional local journal of signed leaves (see index-guard.ts). */
+  public usedIndexStore?: UsedIndexStore;
+
+  constructor(provider: anchor.AnchorProvider, programIdOverride?: PublicKey, opts: { usedIndexStore?: UsedIndexStore } = {}) {
     this.provider = provider;
+    this.usedIndexStore = opts.usedIndexStore;
     const idl = programIdOverride
       ? { ...idlJson, address: programIdOverride.toBase58() }
       : idlJson;
@@ -118,20 +127,41 @@ export class StatefulVaultClient {
     pqKeypair: StatefulPqKeypair,
     owner: Keypair,
     /** Defaults to 2^depth; the program enforces 2 <= max_signatures <= 2^depth. */
-    maxSignatures?: number | bigint
+    maxSignatures?: number | bigint,
+    opts: {
+      /** Classical half: "secp256k1" (default, 65-byte sig) or "ed25519Owner" (owner must sign spends/closes). */
+      classicalKind?: ClassicalKindName;
+      /** Rent/fee payer (default: the provider wallet). */
+      payer?: Keypair;
+      /** Testing hook: register this classical key instead of the derived one. */
+      classicalPubkeyOverride?: Uint8Array;
+    } = {}
   ): Promise<{ txSignature: string; pdas: DerivedVaultPdas }> {
     const pdas = this.derivePdas(owner.publicKey);
+    const kind = opts.classicalKind ?? "secp256k1";
+    const classicalPubkey =
+      opts.classicalPubkeyOverride ?? (kind === "secp256k1" ? pqKeypair.classicalPublicKey : new Uint8Array(64));
+    const payer = opts.payer?.publicKey ?? this.provider.wallet.publicKey;
+    const signers = opts.payer && !opts.payer.publicKey.equals(owner.publicKey) ? [owner, opts.payer] : [owner];
 
-    const txSignature = await this.program.methods
-      .initialize(pqKeypair.rootAsNumberArray(), pqKeypair.seedAsNumberArray(), pqKeypair.depth, new BN((maxSignatures ?? pqKeypair.maxSignatures).toString()), pqKeypair.classicalPublicKeyAsNumberArray())
+    const ix = await this.program.methods
+      .initialize(
+        pqKeypair.rootAsNumberArray(),
+        pqKeypair.seedAsNumberArray(),
+        pqKeypair.depth,
+        new BN((maxSignatures ?? pqKeypair.maxSignatures).toString()),
+        kind === "secp256k1" ? { secp256k1: {} } : { ed25519Owner: {} },
+        Array.from(classicalPubkey)
+      )
       .accountsPartial({
+        payer,
         owner: owner.publicKey,
         vaultState: pdas.vaultStatePda,
         vault: pdas.vaultPda,
         systemProgram: SystemProgram.programId,
       })
-      .signers([owner])
-      .rpc();
+      .instruction();
+    const txSignature = await this.sendIxs([ix], signers);
 
     return { txSignature, pdas };
   }
@@ -146,7 +176,7 @@ export class StatefulVaultClient {
     amountLamports: bigint | number,
     depositor: Keypair
   ): Promise<string> {
-    return this.program.methods
+    const ix = await this.program.methods
       .deposit(new BN(amountLamports.toString()))
       .accountsPartial({
         depositor: depositor.publicKey,
@@ -154,8 +184,8 @@ export class StatefulVaultClient {
         vault: vaultPda,
         systemProgram: SystemProgram.programId,
       })
-      .signers([depositor])
-      .rpc();
+      .instruction();
+    return this.sendIxs([ix], [depositor]);
   }
 
   /**
@@ -177,7 +207,13 @@ export class StatefulVaultClient {
     /** "auto" (default): inline if the tx fits in 1232 bytes, else signature buffer. */
     mode?: "auto" | "inline" | "buffer";
     domainOverride?: MessageDomain;
-    classicalSigOverride?: Uint8Array;
+    /** Ed25519Owner vaults: the vault owner keypair (co-signs the final spend/close tx). */
+    owner?: Keypair;
+    /** Optional per-call journal (overrides the client's usedIndexStore). */
+    usedIndexStore?: UsedIndexStore;
+    /** TESTING ONLY: skip the client-side one-time-key guard (lets negative tests submit bad indices). */
+    unsafeSkipIndexGuard?: boolean;
+    classicalSigOverride?: Uint8Array | null;
     classicalMessageOverride?: Uint8Array;
   }): Promise<AuthorizedResult> {
     return this.authorized({ ...params, action: "spend" });
@@ -198,7 +234,13 @@ export class StatefulVaultClient {
     computeUnitLimit?: number;
     mode?: "auto" | "inline" | "buffer";
     domainOverride?: MessageDomain;
-    classicalSigOverride?: Uint8Array;
+    /** Ed25519Owner vaults: the vault owner keypair (co-signs the final spend/close tx). */
+    owner?: Keypair;
+    /** Optional per-call journal (overrides the client's usedIndexStore). */
+    usedIndexStore?: UsedIndexStore;
+    /** TESTING ONLY: skip the client-side one-time-key guard (lets negative tests submit bad indices). */
+    unsafeSkipIndexGuard?: boolean;
+    classicalSigOverride?: Uint8Array | null;
     classicalMessageOverride?: Uint8Array;
   }): Promise<AuthorizedResult> {
     return this.authorized({ ...params, amountLamports: 0, action: "close" });
@@ -248,19 +290,50 @@ export class StatefulVaultClient {
     /** Testing hook: sign under a different domain (e.g. another cluster). */
     domainOverride?: MessageDomain;
     /** Testing hooks for the classical half. */
-    classicalSigOverride?: Uint8Array;
+    /** Ed25519Owner vaults: the vault owner keypair (co-signs the final spend/close tx). */
+    owner?: Keypair;
+    /** Optional per-call journal (overrides the client's usedIndexStore). */
+    usedIndexStore?: UsedIndexStore;
+    /** TESTING ONLY: skip the client-side one-time-key guard (lets negative tests submit bad indices). */
+    unsafeSkipIndexGuard?: boolean;
+    classicalSigOverride?: Uint8Array | null;
     classicalMessageOverride?: Uint8Array;
   }): Promise<AuthorizedResult> {
     const index = params.explicitIndex ?? params.pqKeypair.nextIndex;
     const amount = new BN(params.amountLamports.toString());
     const message = await this.buildMessage(params.action, params.vaultStatePda, params.destination, params.amountLamports, index, params.domainOverride);
+    // Fresh on-chain state right before signing (one-time-key guard + classical mode).
+    const state = await this.fetchVaultState(params.vaultStatePda);
+    if (!Buffer.from(state.publicKeyRoot).equals(params.pqKeypair.publicKeyRoot)) {
+      throw new Error("PQ keypair does not match this vault's public_key_root");
+    }
+    if (!params.unsafeSkipIndexGuard) {
+      guardLeaf({
+        vault: params.vaultStatePda.toBase58(),
+        index,
+        onChainIndex: Number(state.currentIndex),
+        message,
+        store: params.usedIndexStore ?? this.usedIndexStore,
+      });
+    }
+    if (state.classicalKind === "ed25519Owner" && !params.unsafeSkipIndexGuard) {
+      if (!params.owner || !params.owner.publicKey.equals(state.owner)) {
+        throw new Error("Ed25519Owner vault: pass the vault owner keypair as `owner` (it must co-sign)");
+      }
+    }
     const signature =
       params.explicitIndex !== undefined
         ? params.pqKeypair.signAtIndex(index, message)
         : params.pqKeypair.signNext(message).signature;
-    // Hybrid: classical secp256k1 signature over the SAME canonical message (or an override, for negative tests).
-    const classicalSig = params.classicalSigOverride ?? params.pqKeypair.signClassical(params.classicalMessageOverride ?? message);
-    return this.submitSignature({ ...params, index, amount, signature, classicalSig });
+    // Hybrid: Secp256k1 vaults get a secp256k1 signature over the SAME canonical message (or an override,
+    // for negative tests); Ed25519Owner vaults get none (the owner's tx signature is the classical half).
+    const classicalSig =
+      params.classicalSigOverride !== undefined
+        ? params.classicalSigOverride
+        : state.classicalKind === "secp256k1"
+          ? params.pqKeypair.signClassical(params.classicalMessageOverride ?? message)
+          : null;
+    return this.submitSignature({ ...params, index, amount, signature, classicalSig, owner: params.owner });
   }
 
   /** Submit an already-produced PQ signature (inline or via the signature buffer). */
@@ -272,13 +345,28 @@ export class StatefulVaultClient {
     amount: BN;
     index: number;
     signature: Uint8Array;
-    /** 65-byte secp256k1 signature (r||s||recovery_id) over the same canonical message. */
-    classicalSig: Uint8Array;
+    /** 65-byte secp256k1 signature (r||s||recovery_id) over the same canonical message; null for Ed25519Owner vaults. */
+    classicalSig: Uint8Array | null;
     payer: Keypair;
+    /** Ed25519Owner vaults: the owner keypair, added as a required signer. */
+    owner?: Keypair;
+    /** TESTING: account passed as `owner` (default owner?.publicKey, else omitted). */
+    ownerAccount?: PublicKey | null;
+    /** TESTING: pass the owner account but mark it as NOT signing. */
+    ownerAsNonSigner?: boolean;
     computeUnitLimit?: number;
     mode?: "auto" | "inline" | "buffer";
   }): Promise<AuthorizedResult> {
     const { index, amount, signature } = params;
+    const classicalArg = params.classicalSig ? Array.from(params.classicalSig) : null;
+    const ownerAccount = params.ownerAccount !== undefined ? params.ownerAccount : (params.owner?.publicKey ?? null);
+    const extraSigners = params.owner && !params.ownerAsNonSigner && !params.owner.publicKey.equals(params.payer.publicKey) ? [params.owner] : [];
+    const fixOwner = (ix: TransactionInstruction) => {
+      if (params.ownerAsNonSigner && ownerAccount) {
+        for (const k of ix.keys) if (k.pubkey.equals(ownerAccount)) k.isSigner = false;
+      }
+      return ix;
+    };
     const cuIx = ComputeBudgetProgram.setComputeUnitLimit({
       units: params.computeUnitLimit ?? DEFAULT_SPEND_CU_LIMIT,
     });
@@ -287,6 +375,7 @@ export class StatefulVaultClient {
       vaultState: params.vaultStatePda,
       vault: params.vaultPda,
       destination: params.destination,
+      owner: ownerAccount,
       systemProgram: SystemProgram.programId,
     };
 
@@ -297,15 +386,15 @@ export class StatefulVaultClient {
     if (signature.length < MAX_TX_BYTES) {
       inlineIx =
         params.action === "spend"
-          ? await this.program.methods.spend(amount, new BN(index), Buffer.from(signature), Array.from(params.classicalSig)).accountsPartial(common).instruction()
-          : await this.program.methods.close(new BN(index), Buffer.from(signature), Array.from(params.classicalSig)).accountsPartial(common).instruction();
+          ? fixOwner(await this.program.methods.spend(amount, new BN(index), Buffer.from(signature), classicalArg).accountsPartial(common).instruction())
+          : fixOwner(await this.program.methods.close(new BN(index), Buffer.from(signature), classicalArg).accountsPartial(common).instruction());
       inlineTxBytes = await this.serializedSize([cuIx, inlineIx], params.payer.publicKey);
     }
 
     const mode = params.mode ?? "auto";
     const useInline = inlineIx !== null && (mode === "inline" || (mode === "auto" && inlineTxBytes <= MAX_TX_BYTES));
     if (useInline && inlineIx) {
-      const txSignature = await this.sendIxs([cuIx, inlineIx], params.payer);
+      const txSignature = await this.sendIxs([cuIx, inlineIx], [params.payer, ...extraSigners]);
       return { txSignature, usedIndex: index, mode: "inline", bufferTxs: [], inlineTxBytes };
     }
 
@@ -313,9 +402,9 @@ export class StatefulVaultClient {
     const bufferTxs = await this.writeSignatureBuffer(params.vaultStatePda, params.payer, signature);
     const finalIx =
       params.action === "spend"
-        ? await this.program.methods.spendFromBuffer(amount, new BN(index), Array.from(params.classicalSig)).accountsPartial({ ...common, sigBuffer: sigBufferPda }).instruction()
-        : await this.program.methods.closeFromBuffer(new BN(index), Array.from(params.classicalSig)).accountsPartial({ ...common, sigBuffer: sigBufferPda }).instruction();
-    const txSignature = await this.sendIxs([cuIx, finalIx], params.payer);
+        ? fixOwner(await this.program.methods.spendFromBuffer(amount, new BN(index), classicalArg).accountsPartial({ ...common, sigBuffer: sigBufferPda }).instruction())
+        : fixOwner(await this.program.methods.closeFromBuffer(new BN(index), classicalArg).accountsPartial({ ...common, sigBuffer: sigBufferPda }).instruction());
+    const txSignature = await this.sendIxs([cuIx, finalIx], [params.payer, ...extraSigners]);
     return { txSignature, usedIndex: index, mode: "buffer", bufferTxs, inlineTxBytes };
   }
 
@@ -329,9 +418,8 @@ export class StatefulVaultClient {
     const txs: string[] = [];
     if (await this.provider.connection.getAccountInfo(sigBufferPda)) {
       txs.push(
-        await this.program.methods.closeSigBuffer()
-          .accountsPartial({ payer: payer.publicKey, sigBuffer: sigBufferPda })
-          .signers([payer]).rpc()
+        await this.sendIxs([await this.program.methods.closeSigBuffer()
+          .accountsPartial({ payer: payer.publicKey, sigBuffer: sigBufferPda }).instruction()], [payer])
       );
     }
     const openAccounts = { payer: payer.publicKey, vaultState: vaultStatePda, sigBuffer: sigBufferPda, systemProgram: SystemProgram.programId };
@@ -342,20 +430,13 @@ export class StatefulVaultClient {
         .accountsPartial({ payer: payer.publicKey, sigBuffer: sigBufferPda }).instruction();
 
     const firstLen = await this.maxChunk(Math.min(signature.length, ANCHOR_ARG_CAP_OPEN), (n) => openIx(n), payer.publicKey);
-    txs.push(
-      await this.program.methods.openSigBuffer(signature.length, Buffer.from(signature.subarray(0, firstLen)))
-        .accountsPartial(openAccounts).signers([payer]).rpc()
-    );
+    txs.push(await this.sendIxs([await openIx(firstLen)], [payer]));
     let off = firstLen;
     if (off < signature.length) {
       const writeLen = await this.maxChunk(Math.min(signature.length - off, ANCHOR_ARG_CAP_WRITE), (n) => writeIx(off, n), payer.publicKey);
       for (; off < signature.length; off += writeLen) {
         const n = Math.min(writeLen, signature.length - off);
-        txs.push(
-          await this.program.methods.writeSigBuffer(off, Buffer.from(signature.subarray(off, off + n)))
-            .accountsPartial({ payer: payer.publicKey, sigBuffer: sigBufferPda })
-            .signers([payer]).rpc()
-        );
+        txs.push(await this.sendIxs([await writeIx(off, n)], [payer]));
       }
     }
     return txs;
@@ -390,9 +471,35 @@ export class StatefulVaultClient {
     return 1 + 64 * nSigs + msgLen; // compact-u16 sig count + signatures + message
   }
 
-  private async sendIxs(ixs: TransactionInstruction[], payer: Keypair): Promise<string> {
-    const tx = new Transaction().add(...ixs);
-    return this.provider.sendAndConfirm(tx, [payer]);
+  /**
+   * Send with preflight and confirm against the blockhash's lastValidBlockHeight (no fixed
+   * 30 s timeout). If the blockhash expires without the tx landing, it can never land, so
+   * re-sending with a fresh blockhash is safe (the instruction bytes, and therefore any
+   * one-time signature inside them, are identical).
+   */
+  public async sendIxs(ixs: TransactionInstruction[], signers: Keypair[], maxAttempts = 3): Promise<string> {
+    const conn = this.provider.connection;
+    const feePayer = this.provider.wallet.publicKey;
+    for (let attempt = 1; ; attempt++) {
+      const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+      const tx = new Transaction().add(...ixs);
+      tx.feePayer = feePayer;
+      tx.recentBlockhash = blockhash;
+      const others = signers.filter((k, i) => !k.publicKey.equals(feePayer) && signers.findIndex((x) => x.publicKey.equals(k.publicKey)) === i);
+      if (others.length) tx.partialSign(...others);
+      const signed = await this.provider.wallet.signTransaction(tx);
+      const sig = await conn.sendRawTransaction(signed.serialize(), { preflightCommitment: "confirmed" });
+      try {
+        const res = await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+        if (res.value.err) throw new Error(`transaction ${sig} failed: ${JSON.stringify(res.value.err)}`);
+        return sig;
+      } catch (e) {
+        if (!(e instanceof TransactionExpiredBlockheightExceededError)) throw e;
+        const st = await conn.getSignatureStatus(sig, { searchTransactionHistory: true });
+        if (st.value && !st.value.err) return sig;
+        if (attempt >= maxAttempts) throw e;
+      }
+    }
   }
 
   /**
@@ -407,6 +514,7 @@ export class StatefulVaultClient {
       publicSeed: Uint8Array.from(raw.publicSeed),
       depth: raw.depth,
       classicalPublicKey: Uint8Array.from(raw.classicalPubkey),
+      classicalKind: ("ed25519Owner" in (raw.classicalKind as object) ? "ed25519Owner" : "secp256k1") as ClassicalKindName,
       currentIndex: BigInt(raw.currentIndex.toString()),
       maxSignatures: BigInt(raw.maxSignatures.toString()),
       bump: raw.bump,

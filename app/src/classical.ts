@@ -7,10 +7,13 @@ import { secp256k1 } from "@noble/curves/secp256k1";
  *  - Signed digest: SHA-256(message) where message is the 155-byte canonical message.
  *  - Signature: 65 bytes = r(32) || s(32) || recovery_id(1), low-s.
  *  - On-chain public key: 64 bytes uncompressed X||Y (no 0x04 prefix).
- *  - Key derivation (one 32-byte backup restores everything): the secp256k1 secret key is
- *      sk = SHA-256("PQVAULT_SECP256K1_V1" || masterSeed || counter_u8)
+ *  - Key derivation: the secp256k1 secret key is
+ *      sk = SHA-256("PQVAULT_SECP256K1_V1" || classicalSeed || counter_u8)
  *    with counter = 0, 1, ... until sk is a valid scalar (counter 0 succeeds with probability ~1 - 2^-128).
- *    The PQ keys use different domain tags (PQVAULT_WOTS3_*), so the two keys are independent.
+ *    Recommended: classicalSeed is its own random 32-byte seed, independent of the PQ seed
+ *    (StatefulPqKeypair.generate default). Legacy single-seed mode passes the PQ master seed here;
+ *    the PQ keys use different domain tags (PQVAULT_WOTS3_*), so the keys are still distinct,
+ *    but one stolen seed then compromises both halves.
  */
 export const CLASSICAL_PUBKEY_LEN = 64;
 export const CLASSICAL_SIG_LEN = 65;
@@ -22,9 +25,9 @@ export const sha256 = (...parts: Uint8Array[]): Buffer => {
   return h.digest();
 };
 
-export function deriveSecp256k1Secret(masterSeed: Uint8Array): Buffer {
+export function deriveSecp256k1Secret(classicalSeed: Uint8Array): Buffer {
   for (let counter = 0; counter < 256; counter++) {
-    const sk = sha256(DOMAIN_SECP, masterSeed, Uint8Array.of(counter));
+    const sk = sha256(DOMAIN_SECP, classicalSeed, Uint8Array.of(counter));
     if (secp256k1.utils.isValidPrivateKey(sk)) return sk;
   }
   throw new Error("unreachable: no valid secp256k1 scalar");

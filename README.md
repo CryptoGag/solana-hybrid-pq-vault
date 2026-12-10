@@ -4,17 +4,19 @@ Repository: <https://github.com/CryptoGag/solana-hybrid-pq-vault> · Author: [Cr
 
 **Inspiration:** hybrid post-quantum work on Bitcoin, such as Rob Hamilton's [SHRINCS + secp256k1 Ledger demo](https://x.com/Rob1Ham/status/2130788580956180856), as context for combining a hash-based PQ signature with a classical one. This project is an independent Solana implementation.
 
-A Solana (Anchor) program that holds SOL in a PDA vault which can only be spent or closed with **two independent signatures over the same message**:
+A Solana (Anchor) program that holds SOL in a PDA vault which can only be spent or closed with **two independent authorizations**:
 
 1. a **post-quantum, hash-based** signature (WOTS+ one-time keys under a Merkle tree, XMSS-style, called `wots-v3`), and
-2. a **classical secp256k1** ECDSA signature, verified on-chain with the `secp256k1_recover` syscall.
+2. a **classical** half, chosen per vault at `initialize`:
+   - `Ed25519Owner` (recommended on Solana): the vault owner's Ed25519 key must co-sign the spend/close transaction. No extra signature bytes, ~25-35k CU cheaper.
+   - `Secp256k1`: a secp256k1 ECDSA signature over the same canonical message, verified with the `secp256k1_recover` syscall (mirrors the Bitcoin hybrid demo).
 
-Both must be valid. If a quantum computer breaks secp256k1, the PQ half still protects the funds; if the new PQ code turns out to have a bug, the classical half still protects them. The program is **stateful**: the next unused one-time leaf (`current_index`) lives on-chain, so a wallet can be restored from a single 32-byte master seed plus one account read.
+Both halves must be valid. If a quantum computer breaks the classical scheme, the PQ half still protects the funds; if the new PQ code turns out to have a bug, the classical half still protects them. The program is **stateful**: the next unused one-time leaf (`current_index`) lives on-chain, so a wallet can be restored from its seed(s) plus one account read.
 
-> **WARNING: experimental, unaudited, custom cryptography. Devnet only. Do NOT put mainnet funds in it.** See [Security caveats](#security-caveats).
+> **WARNING: experimental, unaudited, custom cryptography. Devnet only. Do NOT put mainnet funds in it.** See [Security model & limitations](#security-model--limitations).
 
 - **Devnet program ID:** [`GaKVZ4SNZTMFq9VZoucn925aHCe6mVrT4PQjHK1AoP1b`](https://explorer.solana.com/address/GaKVZ4SNZTMFq9VZoucn925aHCe6mVrT4PQjHK1AoP1b?cluster=devnet)
-- Anchor 1.2.2, Agave/Solana CLI 4.1.2, TypeScript client (`@coral-xyz/anchor`, `@noble/curves`)
+- Anchor 1.2.2, Agave/Solana CLI 4.1.2, TypeScript client (`@anchor-lang/core`, `@noble/curves`)
 - License: MIT (see `LICENSE`)
 
 ## Design
@@ -25,7 +27,9 @@ Both must be valid. If a quantum computer breaks secp256k1, the PQ half still pr
 
 1. rebuild the canonical message on-chain (the caller cannot supply it),
 2. check `index == current_index` (strict replay / skip-ahead protection) and that the last leaf is only used for `close`,
-3. **classical check** (`classical.rs`): `secp256k1_recover(SHA-256(message), sig)` must equal the 64-byte public key stored in `VaultState`,
+3. **classical check** (`classical.rs`), by `VaultState.classical_kind`:
+   - `Secp256k1`: `secp256k1_recover(SHA-256(message), sig)` must equal the 64-byte public key stored in `VaultState`;
+   - `Ed25519Owner`: the optional `owner` account must be present, equal `VaultState.owner` and be a transaction signer (no secp256k1 signature may be passed),
 4. **PQ check** (`verifier.rs` / `wots_v3.rs`): the WOTS+ signature plus Merkle authentication path must hash to the stored root,
 5. rent-exemption rules, then the transfer and `current_index += 1`.
 
@@ -44,7 +48,7 @@ amount        (8)    u64 LE (0 for close)
 index         (8)    u64 LE, the one-time leaf index
 ```
 
-The same bytes are signed by both schemes. The PQ scheme signs the message directly (hashed internally); the classical scheme signs `SHA-256(message)`. A signature made for another cluster, program, destination, amount, action or index is rejected.
+In Secp256k1 mode the same bytes are signed by both schemes; in Ed25519Owner mode the owner's transaction signature covers the instruction carrying them. The PQ scheme signs the message directly (hashed internally); the classical scheme signs `SHA-256(message)`. A signature made for another cluster, program, destination, amount, action or index is rejected.
 
 ### PQ scheme: `wots-v3`
 
@@ -53,31 +57,51 @@ The same bytes are signed by both schemes. The PQ scheme signs the message direc
 - The last leaf is reserved for `close`, so `max_signatures >= 2`.
 - State is **one-time**: reusing a leaf index is impossible on-chain (`current_index` only grows) and must be avoided off-chain (the client only signs the index it just read).
 
-### Classical scheme: secp256k1
+### Classical half, option A: Ed25519Owner (recommended)
+
+- The owner is a dedicated Ed25519 keypair (ideally not the fee payer; a relayer or any wallet can pay fees and buffer rent).
+- The Solana runtime verifies the owner's transaction signature, which covers the whole transaction (amount, destination, index), so the program only checks that `owner` signed. No extra bytes, no extra CU.
+- `classical_pubkey` is stored as all zero; `classical_sig` must be `None`.
+
+### Classical half, option B: secp256k1
 
 - ECDSA, 65-byte recoverable signature `r || s || recovery_id`, **low-s** (the syscall rejects high-s), over `SHA-256(message)`.
 - Public key stored in `VaultState` as 64-byte uncompressed `X || Y`.
 - The 65-byte signature is an instruction argument of the final `spend`/`close` transaction (not in the buffer).
 
-### Key derivation (one seed restores everything)
+### Key derivation: separate seeds by default
 
 ```
-PQ keys   : SHA-256("PQVAULT_WOTS3_SK" / "PQVAULT_WOTS3_PUBSEED" || masterSeed || ...)   (see app/src/pq-signer.ts)
-secp256k1 : sk = SHA-256("PQVAULT_SECP256K1_V1" || masterSeed || counter_u8)
-            counter = 0, 1, ... until sk is a valid scalar in [1, n-1]       (see app/src/classical.ts)
+PQ keys   : SHA-256("PQVAULT_WOTS3_SK" / "PQVAULT_WOTS3_PUBSEED" || pqSeed || ...)    (app/src/pq-signer.ts)
+secp256k1 : sk = SHA-256("PQVAULT_SECP256K1_V1" || classicalSeed || counter_u8)
+            counter = 0, 1, ... until sk is a valid scalar in [1, n-1]       (app/src/classical.ts)
 ```
 
-The domain tags differ, so the two keys are independent, yet a single 32-byte backup restores both plus `current_index` is read from chain.
+- **Default / recommended:** `StatefulPqKeypair.generate(depth)` draws two independent random 32-byte seeds (`pqSeed`, `classicalSeed`). Back them up separately (`backup()` / `fromSeeds()` / `fromBackup()`). Stealing one does not give the other.
+- **Legacy single-seed mode:** `generate(depth, { seedMode: "single" })` / `fromSeed(seed, depth)` derives both keys from one seed (domain-separated). One backup, but one theft compromises both halves.
+- **Ed25519Owner vaults:** the classical key is the owner's Solana keypair, independent of the PQ seed by construction; the secp256k1 key is unused.
+
+`current_index` is always read from chain on restore.
+
+### One-time-key guard (client)
+
+`app/src/index-guard.ts` + `StatefulVaultClient`:
+
+1. Right before signing, the client reads `VaultState.current_index` and **refuses to sign any other index** (`OneTimeKeyGuardError`).
+2. Optional journal (`FileUsedIndexStore` / `MemoryUsedIndexStore`): `(vault, index, sha256(message))` is written (fsync) before the signature leaves the signer; a **different** message at a journaled index is refused, an identical one is allowed (WOTS+ is deterministic, so a retry leaks nothing).
+3. Sends confirm against the blockhash's `lastValidBlockHeight`; only a definitively expired tx is re-sent (same bytes).
+
+Neither guard can see another device. Use exactly one signer per vault (see below).
 
 ### Accounts and instructions
 
 | Account | Seeds |
 | --- | --- |
-| `VaultState` | `["vault_state", owner]` — owner, PQ root, public seed, `current_index`, `max_signatures`, `depth`, `classical_pubkey[64]`, bumps (layout v3) |
+| `VaultState` | `["vault_state", owner]` — owner, PQ root, public seed, `current_index`, `max_signatures`, `depth`, `classical_pubkey[64]`, `classical_kind`, bumps (layout v4) |
 | `Vault` | `["vault", vault_state]` — system-owned PDA holding the SOL |
 | `SigBuffer` | `["sig_buffer", vault_state, payer]` — 2594-byte scratch account for the PQ signature |
 
-`initialize(root, public_seed, depth, max_sigs, classical_pubkey)`, `deposit(amount)`, `open_sig_buffer(total_len, first_chunk)`, `write_sig_buffer(offset, chunk)`, `spend(amount, index, signature, classical_sig)`, `spend_from_buffer(amount, index, classical_sig)`, `close(index, signature, classical_sig)`, `close_from_buffer(index, classical_sig)`, `close_sig_buffer()`.
+`initialize(root, public_seed, depth, max_sigs, classical_kind, classical_pubkey)` (accounts: `payer`, `owner` both signers), `deposit(amount)`, `open_sig_buffer(total_len, first_chunk)`, `write_sig_buffer(offset, chunk)`, `spend(amount, index, signature, classical_sig: Option<[u8;65]>)`, `spend_from_buffer(amount, index, classical_sig)`, `close(index, signature, classical_sig)`, `close_from_buffer(index, classical_sig)`, `close_sig_buffer()`. Spend/close take an optional `owner` signer account (required for Ed25519Owner vaults). Buffer ops are per payer and untrusted, so they need no owner.
 
 Rent rules: the vault balance is always 0 or at least the rent-exempt minimum; the destination must end rent-exempt. `close` drains the vault and the VaultState rent to the destination.
 
@@ -94,17 +118,17 @@ Rent rules: the vault balance is always 0 or at least the rent-exempt minimum; t
 
 A PQ signature does not fit in one 1232-byte transaction, so the client uses the signature buffer: `open_sig_buffer` (carries the first chunk) + 2 writes + `spend_from_buffer`/`close_from_buffer` = **4 transactions** per spend or close.
 
-## Compute units (measured on Devnet, full run `test-results-devnet-v5.json`)
+## Compute units (measured on Devnet, full run `test-results-devnet-v6.json`)
 
-| Step | CU |
-| --- | --- |
-| `initialize` (depth 4 / 10) | 16,640 / 21,140 |
-| `open_sig_buffer` / `write_sig_buffer` | 8,620 / 3,877 |
-| `spend_from_buffer` depth 4 (hybrid) | ~118,400 |
-| `spend_from_buffer` depth 10 (hybrid) | ~131,900 |
-| `close` from buffer, depth 4 / 10 (hybrid) | ~120,000 / ~126,100 |
+| Step | Secp256k1 | Ed25519Owner |
+| --- | --- | --- |
+| `initialize` (depth 4) | 14,100 | 9,602 |
+| `spend_from_buffer` depth 4 | ~129,000 | ~93,900 |
+| `close_from_buffer` depth 4 | ~123,200 | ~93,000 |
+| `spend_from_buffer` / `close_from_buffer` depth 10 | ~132,700 / ~122,000 | n/a (not run) |
+| `open_sig_buffer` / `write_sig_buffer` | ~8,600 / 3,877 | same |
 
-The classical half (`secp256k1_recover` + SHA-256) adds roughly 25k CU on top of the PQ-only version (~95–110k CU). All steps fit comfortably in the default 200k per-instruction budget.
+CU varies by a few thousand per run because the WOTS+ chain lengths depend on the message digest. The secp256k1 half (`secp256k1_recover` + SHA-256) costs roughly 25-35k CU; Ed25519Owner costs nothing extra because the runtime already verified the owner's signature. All steps fit in the default 200k per-instruction budget.
 
 ## Build, test, deploy
 
@@ -123,8 +147,7 @@ anchor build                       # Anchor program (Rust -> SBF)
 bash scripts/local-test.sh
 
 # Devnet: needs a funded keypair at ~/.config/solana/id.json (Devnet SOL only!)
-solana config set --url devnet
-bash scripts/devnet-e2e.sh          # build, deploy, run the full on-chain flow; checks the genesis hash first
+bash scripts/devnet-e2e.sh          # build, deploy, run the full on-chain flow; every command uses -u devnet and checks the genesis hash
 ```
 
 Cargo features (exactly one of each group): verifier `wots-v3` (default) | `wots-v2`; cluster `cluster-devnet` (default) | `cluster-mainnet` | `cluster-testnet` | `cluster-localnet`. The IDL exports `CLUSTER_TAG` and the TS client refuses to sign if it differs from the cluster it is talking to.
@@ -133,29 +156,39 @@ The program keypair (`target/deploy/*-keypair.json`) and wallet keypairs are **n
 
 ## Tests
 
-- **Spec/simulator tests** (7): determinism, secp256k1 half, full lifecycle, hybrid negatives, replay / skip-ahead / front-running / cross-domain, depth rules, reserved last leaf + rent edge cases.
-- **On-chain tests** (localnet and Devnet), including the required hybrid negatives:
-  - valid PQ signature + bad classical signature -> `InvalidClassicalSignature`
-  - valid classical signature + bad PQ signature -> `InvalidSignature`
-  - classical signature over a different message -> `InvalidClassicalSignature`
-  - plus replay, skip-ahead, destination substitution, cross-cluster, cross-program, wrong auth-path length / depth, rent edge cases, Ed25519-only close.
+- **Spec/simulator tests** (10): determinism, secp256k1 half, full lifecycle, hybrid negatives, replay / skip-ahead / front-running / cross-domain, depth rules, reserved last leaf + rent edge cases, separate vs single seeds, Ed25519Owner mode, one-time-key guard + journal.
+- **On-chain tests** (localnet and Devnet, 3 suites, 31 rejected-as-expected cases), including:
+  - Secp256k1: valid PQ + bad classical -> `InvalidClassicalSignature`; valid classical + bad PQ -> `InvalidSignature`; classical sig over another message; replay, skip-ahead, destination substitution, cross-cluster, cross-program, wrong auth-path length / depth, rent edge cases, Ed25519-only close.
+  - Ed25519Owner: valid PQ but owner omitted / present but not signing / an attacker signing as owner -> `OwnerSignatureRequired` / `AccountNotSigner`; owner signing but bad or forged PQ -> `InvalidSignature`; an unexpected secp256k1 sig -> `UnexpectedClassicalSignature`; non-zero classical key at init -> `InvalidClassicalKey`; replay; close without owner / with bad PQ.
+  - Client guard: refuses a used index and a second message on a journaled leaf (no tx sent).
 
-## Security caveats
+## Security model & limitations
 
-- **Custom, unaudited cryptography.** The WOTS+/Merkle construction, the tweakable-hash addressing and the on-chain verifier are implemented from scratch and have had no independent review. Do not rely on them for real value.
-- **Devnet only.** The deployed program is a demo. Do not use it, or a fork of it, with mainnet funds. The cluster tag is compiled in, so a Devnet build cannot be replayed on mainnet, but that is not an audit.
-- **Statefulness is dangerous.** Signing two different messages with the same one-time leaf leaks key material. The on-chain counter prevents reuse on-chain; your signer must never reuse an index (e.g. after restoring an old backup or running two signers).
-- **Both keys come from one seed.** Whoever steals the seed gets both halves; the hybrid protects against *algorithmic* breaks, not against seed theft. Keep the seed offline.
-- **No proof-of-possession at `initialize`.** Only a non-zero classical key is required. If a client registers a wrong classical key (not derived from the seed), the vault cannot be spent. Always derive it with the provided client.
-- **secp256k1 is classical.** It adds nothing against a quantum attacker; its job is to cover a break of the new PQ code. P-256/P-521 (as in some hybrid designs) are not implemented.
-- The buffer account is addressed by `(vault_state, payer)`; a malicious payer can only waste their own rent, but review it before reuse.
-- Low-s is enforced by the syscall; malleable (high-s) signatures are rejected.
+Read this before drawing conclusions from the demo. This is a working prototype of the hybrid idea on Solana, **not** a quantum-safe wallet.
+
+- **Program upgrade authority.** An upgradeable program can be replaced by whoever holds the upgrade authority (an ordinary Ed25519 key), which could drain every vault regardless of PQ signatures. At the time of this commit the Devnet deployment is still upgradeable; it is made immutable in the next step (see below).
+- **Solana itself still relies on Ed25519.** Consensus, fees, the fee payer, and every other account use Ed25519. If Ed25519 falls, the chain has bigger problems; the vault only protects the SOL held **in it** against someone deriving or forging the classical key.
+- **One-time signatures are dangerous if reused.** Each WOTS+ leaf may sign exactly one message. Signing two different messages with the same leaf (restoring an old backup and signing again, two devices signing in parallel, re-signing after a dropped tx with a different amount) leaks key material and allows forgeries for that leaf. The chain never accepts a leaf twice and the client guard refuses non-current indices and conflicting messages it has journaled, but a second device with its own journal is invisible to both. Use one signer per vault; after a restore, wait until any in-flight transaction has expired and read `current_index` from chain before signing.
+- **Capacity.** A depth-14 tree has 16,384 leaves; the last is reserved for `close`, so at most **16,383 spends**. Then the vault must be closed and a new one created.
+- **Cost and UX.** PQ signatures are 2,146 + 32·depth bytes (**~2.2-2.6 KB**), larger than a 1,232-byte transaction, so every spend or close takes **4 transactions** (open buffer + 2 writes + spend/close).
+- **SOL only.** No SPL tokens yet.
+- **Unaudited custom crypto.** WOTS+/Merkle, the tweakable-hash addressing and the on-chain verifier were written from scratch and have not been independently reviewed. **Devnet only**; do not put real funds in it or in a fork of it. The cluster tag is compiled in, so a Devnet signature cannot be replayed on mainnet, but that is not an audit.
+- **Hybrid ≠ theft protection.** The hybrid protects against a *mathematical* break of one scheme. Whoever steals the PQ seed **and** the classical key (or a single seed in legacy single-seed mode) controls the vault. Keep seeds offline and separate.
+- **No proof-of-possession at `initialize`** for the secp256k1 key: registering a wrong key locks the vault. Always derive it with the client.
+- **Classical schemes are classical.** Neither Ed25519 nor secp256k1 resists a quantum attacker; their job is to cover a bug in the new PQ code. secp256k1 mode exists to mirror the Bitcoin demo; on Solana Ed25519Owner is cheaper and simpler.
+- The signature buffer is addressed by `(vault_state, payer)` and is untrusted bytes; a malicious payer can only waste their own rent.
+
+## Prior art and references
+
+- **Dean Little, [solana-winternitz-vault](https://github.com/deanmlittle/solana-winternitz-vault)** (announced January 2025 on [X](https://x.com/deanmlittle/status/1875252002160308634)): a Winternitz one-time-signature, quantum-resistant lamports vault on Solana, plus the [solana-winternitz](https://github.com/deanmlittle/solana-winternitz) library. It predates this project and covers the same core idea (hash-based OTS guarding SOL in a program). What this repository adds is the stateful Merkle tree of many leaves with an on-chain index, and the hybrid PQ + classical (secp256k1 or Ed25519 owner) authorization.
+- **Rob Hamilton's Bitcoin demo** ([X post](https://x.com/Rob1Ham/status/2130788580956180856)): hybrid SHRINCS + P-521 + secp256k1 signing on a Ledger; the inspiration for this Solana version.
+- **Hybrid recommendations:** Germany's BSI technical guideline [TR-02102](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html) recommends combining classical and post-quantum mechanisms during the transition (for key agreement; see this [summary of TR-02102-1 version 2026-01](https://pqcstatus.com/articles/bsi-tr-02102-post-quantum/)). This vault applies the same "secure if either component holds" reasoning to signatures.
 
 ## Repository layout
 
 ```
 programs/stateful-vault/src/   Anchor program: lib.rs, classical.rs, verifier.rs, wots_v3.rs, wots_v2.rs, message.rs, pq_hash.rs
-app/src/                       TS client, signer (pq-signer.ts, classical.ts), simulator, demos
+app/src/                       TS client, signer (pq-signer.ts, classical.ts), one-time-key guard (index-guard.ts), simulator, demos
 app/tests/                     spec tests (simulator) and on-chain tests (localnet / Devnet)
 scripts/                       local-test.sh, devnet-e2e.sh
 BUILD_NOTES.md                 build notes and layout history

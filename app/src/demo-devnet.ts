@@ -82,7 +82,8 @@ async function main(): Promise<void> {
   // 1. Generate PQ keypair (depth = 4 -> 16 signatures)
   const depth = 4;
   const pqKeypair = StatefulPqKeypair.generate(depth);
-  const masterSeedBackup = Buffer.from(pqKeypair.masterSeed);
+  // Separate PQ + secp256k1 seeds (default). Back both up offline, ideally in different places.
+  const seedBackup = pqKeypair.backup();
 
   // 2. Initialize vault
   console.log("[1] Initializing vault on devnet...");
@@ -115,7 +116,7 @@ async function main(): Promise<void> {
 
   // 5. Recovery: discard local keypair, restore from seed + on-chain `VaultState.current_index`
   console.log("[4] Simulating recovery from on-chain VaultState.current_index...");
-  const restoredKeypair = StatefulPqKeypair.fromSeed(masterSeedBackup, depth);
+  const restoredKeypair = StatefulPqKeypair.fromBackup(seedBackup);
   const recovered = await client.recoverNextIndex(owner.publicKey, restoredKeypair);
   console.log(
     `    Recovered current_index = ${recovered.currentIndex} / ${recovered.maxSignatures}`

@@ -4,7 +4,8 @@ import { describe, it, before } from "node:test";
 import * as anchor from "@anchor-lang/core";
 import { Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 import { StatefulVaultClient } from "../src/client.js";
-import { StatefulPqKeypair } from "../src/pq-signer.js";
+import { buildCloseMessage, buildSpendMessage as buildSpendMsg, StatefulPqKeypair } from "../src/pq-signer.js";
+import { guardLeaf, MemoryUsedIndexStore, OneTimeKeyGuardError } from "../src/index-guard.js";
 
 /**
  * On-chain integration test (localnet via `anchor test`, or devnet via
@@ -18,6 +19,7 @@ const client = new StatefulVaultClient(provider);
 const conn = provider.connection;
 const isDevnet = conn.rpcEndpoint.includes("devnet");
 const results: Record<string, unknown>[] = [];
+const walletKp = (provider.wallet as unknown as { payer: Keypair }).payer;
 
 function link(sig: string) {
   return isDevnet ? `https://explorer.solana.com/tx/${sig}?cluster=devnet` : sig;
@@ -47,8 +49,18 @@ async function withRetry<T>(label: string, fn: () => Promise<T>): Promise<T> {
   }
 }
 async function fund(to: PublicKey, lamports: number) {
-  const tx = new Transaction().add(SystemProgram.transfer({ fromPubkey: provider.wallet.publicKey, toPubkey: to, lamports }));
-  return provider.sendAndConfirm(tx, []);
+  return client.sendIxs([SystemProgram.transfer({ fromPubkey: provider.wallet.publicKey, toPubkey: to, lamports })], []);
+}
+/** Log a failing test's error as a JSON row (the test runner's summary is not always flushed). */
+function logged(fn: () => Promise<void>): () => Promise<void> {
+  return async () => {
+    try {
+      await fn();
+    } catch (e) {
+      console.log(JSON.stringify({ testError: String((e as any)?.stack ?? e).slice(0, 2000) }));
+      throw e;
+    }
+  };
 }
 /** Return a throwaway owner's leftover SOL to the provider wallet. */
 async function sweep(from: Keypair) {
@@ -79,6 +91,7 @@ async function expectFail(step: string, fn: () => Promise<unknown>, pattern: Reg
     await fn();
   } catch (e) {
     const msg = String((e as any)?.message ?? e) + " " + JSON.stringify((e as any)?.logs ?? (e as any)?.transactionLogs ?? "");
+    if (!pattern.test(msg)) console.log(JSON.stringify({ step, unexpectedError: msg.slice(0, 2000) }));
     assert.match(msg, pattern, `${step}: unexpected error ${msg.slice(0, 400)}`);
     const row = { step, rejected: true, error: (msg.match(pattern) ?? [""])[0] };
     results.push(row);
@@ -91,18 +104,19 @@ async function expectFail(step: string, fn: () => Promise<unknown>, pattern: Reg
 describe("stateful-vault (on-chain)", () => {
   after_all();
 
-  it("depth-4 vault: init, deposit, spend, replay/rent/domain/forgery rejected, recover, PQ close", async () => {
+  it("depth-4 vault: init, deposit, spend, replay/rent/domain/forgery rejected, recover, PQ close", logged(async () => {
     const owner = Keypair.generate();
     const recipient = Keypair.generate();
     const depth = 4;
     const pq = StatefulPqKeypair.generate(depth);
-    const seedBackup = Buffer.from(pq.masterSeed);
+    const backup = pq.backup(); // separate PQ + secp256k1 seeds (default)
+    assert.equal(backup.seedMode, "separate");
     await fund(owner.publicKey, 0.05 * LAMPORTS_PER_SOL);
 
     await expectFail("initialize max_signatures > 2^depth (17 > 16)", () => client.initialize(pq, owner, 17), /MaxSignaturesExceedsTree|6014/);
     await expectFail("initialize max_signatures < 2", () => client.initialize(pq, owner, 1), /InvalidMaxSignatures|6000/);
     const { txSignature: initSig, pdas } = await client.initialize(pq, owner);
-    await record("initialize(depth=4)", initSig, { vaultState: pdas.vaultStatePda.toBase58(), vault: pdas.vaultPda.toBase58() });
+    await record("initialize(depth=4, secp256k1)", initSig, { vaultState: pdas.vaultStatePda.toBase58(), vault: pdas.vaultPda.toBase58() });
     const st0 = await client.fetchVaultState(pdas.vaultStatePda);
     assert.equal(st0.currentIndex, 0n);
     assert.equal(st0.maxSignatures, 16n);
@@ -116,12 +130,13 @@ describe("stateful-vault (on-chain)", () => {
     const s0 = await client.spend({ vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: recipient.publicKey, amountLamports: amt, pqKeypair: pq, payer: owner });
     assert.equal(s0.usedIndex, 0);
     for (const [i, b] of s0.bufferTxs.entries()) await record(`spend#0 sig buffer tx ${i}`, b);
-    await record("spend index 0", s0.txSignature, { mode: s0.mode, sigBytes: pq.signatureLength, inlineTxBytesWouldBe: s0.inlineTxBytes });
+    await record("spend index 0 (secp256k1 hybrid)", s0.txSignature, { mode: s0.mode, sigBytes: pq.signatureLength, inlineTxBytesWouldBe: s0.inlineTxBytes });
     assert.equal(await conn.getBalance(recipient.publicKey), amt);
 
-    await expectFail("replay index 0", () => client.spend({ vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: recipient.publicKey, amountLamports: amt, pqKeypair: pq, payer: owner, explicitIndex: 0 }), /InvalidSignatureIndex|0x1773|6003/);
+    await expectFail("client guard refuses to sign a used leaf (index 0, no tx sent)", () => client.spend({ vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: recipient.publicKey, amountLamports: amt, pqKeypair: pq, payer: owner, explicitIndex: 0 }), /refusing to sign leaf 0/);
+    await expectFail("replay index 0", () => client.spend({ vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: recipient.publicKey, amountLamports: amt, pqKeypair: pq, payer: owner, explicitIndex: 0, unsafeSkipIndexGuard: true }), /InvalidSignatureIndex|0x1773|6003/);
 
-    const restored = StatefulPqKeypair.fromSeed(seedBackup, depth);
+    const restored = StatefulPqKeypair.fromBackup(backup);
     const rec = await client.recoverNextIndex(owner.publicKey, restored);
     assert.equal(rec.currentIndex, 1n);
     assert.equal(restored.nextIndex, 1);
@@ -161,7 +176,7 @@ describe("stateful-vault (on-chain)", () => {
     }), /InvalidSignature|6006/);
     assert.equal((await client.fetchVaultState(pdas.vaultStatePda)).currentIndex, 2n);
     assert.deepEqual(Buffer.from((await client.fetchVaultState(pdas.vaultStatePda)).classicalPublicKey), restored.classicalPublicKey);
-    await expectFail("skip ahead index 5", () => client.spend({ vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: recipient.publicKey, amountLamports: amt, pqKeypair: restored, payer: owner, explicitIndex: 5 }), /InvalidSignatureIndex|6003/);
+    await expectFail("skip ahead index 5", () => client.spend({ vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: recipient.publicKey, amountLamports: amt, pqKeypair: restored, payer: owner, explicitIndex: 5, unsafeSkipIndexGuard: true }), /InvalidSignatureIndex|6003/);
 
     // Front-running: valid index-2 signature for recipient, resubmitted for attacker destination.
     const attacker = Keypair.generate().publicKey;
@@ -203,9 +218,60 @@ describe("stateful-vault (on-chain)", () => {
     assert.equal(await client.getVaultBalance(pdas.vaultPda), 0);
     assert.equal(await conn.getAccountInfo(pdas.vaultStatePda), null);
     await sweep(owner);
-  });
+  }));
 
-  it("depth-10 vault (2466-byte sig) uses the signature-buffer path", async () => {
+  it("Ed25519Owner vault: owner co-signs (no secp256k1), relayer pays; owner-missing / bad-PQ negatives", logged(async () => {
+    const owner = Keypair.generate(); // never funded: the provider wallet pays rent and fees (relayer)
+    const attacker = Keypair.generate();
+    const recipient = Keypair.generate();
+    const pq = StatefulPqKeypair.generate(4);
+    await expectFail("initialize Ed25519Owner with a non-zero classical key", () => client.initialize(pq, owner, undefined, { classicalKind: "ed25519Owner", classicalPubkeyOverride: pq.classicalPublicKey }), /InvalidClassicalKey|6016/);
+    const { txSignature: initSig, pdas } = await client.initialize(pq, owner, undefined, { classicalKind: "ed25519Owner" });
+    await record("initialize(depth=4, ed25519Owner)", initSig, { vaultState: pdas.vaultStatePda.toBase58(), owner: owner.publicKey.toBase58(), payer: provider.wallet.publicKey.toBase58() });
+    const st = await client.fetchVaultState(pdas.vaultStatePda);
+    assert.equal(st.classicalKind, "ed25519Owner");
+    assert.ok(Buffer.from(st.classicalPublicKey).equals(Buffer.alloc(64)));
+    await record("deposit 0.02 SOL (ed25519Owner vault)", await client.deposit(pdas.vaultStatePda, pdas.vaultPda, 0.02 * LAMPORTS_PER_SOL, walletKp));
+
+    const amt = 0.002 * LAMPORTS_PER_SOL;
+    const msg0 = await client.buildMessage("spend", pdas.vaultStatePda, recipient.publicKey, amt, 0);
+    const sig0 = pq.signAtIndex(0, msg0);
+    const sub = { action: "spend" as const, vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: recipient.publicKey, amount: new anchor.BN(amt), index: 0, payer: walletKp };
+    await expectFail("ed25519Owner: client refuses to spend without the owner keypair (no tx sent)", () => client.spend({ vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: recipient.publicKey, amountLamports: amt, pqKeypair: pq, payer: walletKp }), /pass the vault owner keypair/);
+    await expectFail("ed25519Owner: valid PQ, owner account omitted", () => client.submitSignature({ ...sub, signature: sig0, classicalSig: null, ownerAccount: null }), /OwnerSignatureRequired|6017/);
+    await expectFail("ed25519Owner: valid PQ, owner account present but not signing", () => client.submitSignature({ ...sub, signature: sig0, classicalSig: null, owner, ownerAsNonSigner: true }), /AccountNotSigner|3010/);
+    await expectFail("ed25519Owner: valid PQ, attacker signs as owner", () => client.submitSignature({ ...sub, signature: sig0, classicalSig: null, owner: attacker }), /OwnerSignatureRequired|6017/);
+    const badPq0 = pq.signAtIndex(0, buildSpendMsg(await client.domain(), pdas.vaultStatePda, attacker.publicKey, amt, 0));
+    await expectFail("ed25519Owner: owner signs, bad PQ (signed for another recipient)", () => client.submitSignature({ ...sub, signature: badPq0, classicalSig: null, owner }), /InvalidSignature|6006/);
+    await expectFail("ed25519Owner: owner signs, forged PQ (random bytes)", () => client.submitSignature({ ...sub, signature: Buffer.concat([Buffer.from([3, 4]), Buffer.from(Keypair.generate().secretKey), Buffer.alloc(pq.signatureLength - 66, 7)]), classicalSig: null, owner }), /InvalidSignature|6006/);
+    await expectFail("ed25519Owner: unexpected secp256k1 signature", () => client.submitSignature({ ...sub, signature: sig0, classicalSig: pq.signClassical(msg0), owner }), /UnexpectedClassicalSignature|6018/);
+    assert.equal((await client.fetchVaultState(pdas.vaultStatePda)).currentIndex, 0n);
+
+    // Journal guard: leaf 0 recorded for a different message (e.g. a signature that never landed) -> refuse.
+    const journal = new MemoryUsedIndexStore();
+    guardLeaf({ vault: pdas.vaultStatePda.toBase58(), index: 0, onChainIndex: 0, message: Buffer.from("an earlier, different spend"), store: journal });
+    await expectFail("journal refuses a second message on leaf 0 (no tx sent)", () => client.spend({ vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: recipient.publicKey, amountLamports: amt, pqKeypair: pq, payer: walletKp, owner, usedIndexStore: journal }), /already signed a different message/);
+
+    const okJournal = new MemoryUsedIndexStore();
+    const s0 = await client.spend({ vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: recipient.publicKey, amountLamports: amt, pqKeypair: pq, payer: walletKp, owner, usedIndexStore: okJournal });
+    for (const [i, b] of s0.bufferTxs.entries()) await record(`ed25519Owner spend#0 sig buffer tx ${i}`, b);
+    await record("spend index 0 (ed25519Owner hybrid: owner co-signs, relayer pays)", s0.txSignature, { mode: s0.mode, sigBytes: pq.signatureLength });
+    assert.equal(await conn.getBalance(recipient.publicKey), amt);
+    assert.ok(okJournal.get(pdas.vaultStatePda.toBase58(), 0));
+    await expectFail("ed25519Owner: replay index 0 (owner signs)", () => client.spend({ vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: recipient.publicKey, amountLamports: amt, pqKeypair: pq, payer: walletKp, owner, explicitIndex: 0, unsafeSkipIndexGuard: true }), /InvalidSignatureIndex|6003/);
+
+    const cmsg = buildCloseMessage(await client.domain(), pdas.vaultStatePda, owner.publicKey, 1);
+    const csub = { action: "close" as const, vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: owner.publicKey, amount: new anchor.BN(0), index: 1, payer: walletKp };
+    await expectFail("ed25519Owner close: valid PQ, owner not signing", () => client.submitSignature({ ...csub, signature: pq.signAtIndex(1, cmsg), classicalSig: null, ownerAccount: null }), /OwnerSignatureRequired|6017/);
+    await expectFail("ed25519Owner close: owner signs, bad PQ", () => client.submitSignature({ ...csub, signature: pq.signAtIndex(1, Buffer.from("not-the-close-message")), classicalSig: null, owner }), /InvalidSignature|6006/);
+    const c = await client.closeWithPq({ vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: owner.publicKey, pqKeypair: pq, payer: walletKp, owner, explicitIndex: 1 });
+    for (const [i, b] of c.bufferTxs.entries()) await record(`ed25519Owner close sig buffer tx ${i}`, b);
+    await record("close (ed25519Owner, index 1)", c.txSignature, { mode: c.mode });
+    assert.equal(await conn.getAccountInfo(pdas.vaultStatePda), null);
+    await sweep(owner);
+  }));
+
+  it("depth-10 vault (2466-byte sig) uses the signature-buffer path", logged(async () => {
     const owner = Keypair.generate();
     const recipient = Keypair.generate();
     const pq = StatefulPqKeypair.generate(10);
@@ -221,7 +287,7 @@ describe("stateful-vault (on-chain)", () => {
         throw e;
       }
     });
-    await record("initialize(depth=10)", txSignature);
+    await record("initialize(depth=10, secp256k1)", txSignature);
     await record("deposit 0.01 SOL", await client.deposit(pdas.vaultStatePda, pdas.vaultPda, 0.01 * LAMPORTS_PER_SOL, owner));
     const r = await client.spend({ vaultStatePda: pdas.vaultStatePda, vaultPda: pdas.vaultPda, destination: recipient.publicKey, amountLamports: 0.001 * LAMPORTS_PER_SOL, pqKeypair: pq, payer: owner });
     assert.equal(r.mode, "buffer");
@@ -234,7 +300,7 @@ describe("stateful-vault (on-chain)", () => {
     for (const [i, b] of c.bufferTxs.entries()) await record(`close sig buffer tx ${i}`, b);
     await record("close_from_buffer (depth=10)", c.txSignature, { mode: c.mode });
     await sweep(owner);
-  });
+  }));
 });
 
 function after_all() {

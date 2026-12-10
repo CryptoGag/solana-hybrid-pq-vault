@@ -34,3 +34,15 @@ Adds `classical_pubkey: [u8; 64]` (uncompressed secp256k1 X||Y) after `depth`, b
 New errors: InvalidClassicalSignature (6015), InvalidClassicalKey (6016). Earlier Devnet vaults are incompatible (all were throwaway).
 Key derivation (app/src/classical.ts): sk = SHA-256("PQVAULT_SECP256K1_V1" || masterSeed || counter_u8), counter 0.. until a valid scalar.
 Devnet upgrade (same program ID): see deploy-devnet-v5.log; e2e: test-results-devnet-v5.json / e2e-devnet-v5.log.
+
+## VaultState layout v4 (classical modes)
+Adds `classical_kind: ClassicalKind { Secp256k1, Ed25519Owner }` after `classical_pubkey`, before `bump`.
+initialize(root, public_seed, depth, max_sigs, classical_kind, classical_pubkey) with separate `payer` and `owner` signers;
+Ed25519Owner requires an all-zero classical_pubkey. spend/close/spend_from_buffer/close_from_buffer take `classical_sig: Option<[u8; 65]>`
+and an optional `owner` signer account (required, == VaultState.owner, for Ed25519Owner). New errors: OwnerSignatureRequired (6017),
+UnexpectedClassicalSignature (6018). Earlier Devnet vaults are incompatible (all throwaway and closed).
+Client: separate PQ / secp256k1 seeds by default (fromSeeds / backup / fromBackup), one-time-key guard (index-guard.ts),
+blockhash-expiry based confirmation with safe re-send. Program size 238,224 B (program data auto-extended by 10,240 B).
+Devnet upgrade tx: see deploy-devnet-v6.log. e2e: test-results-devnet-v6.json / e2e-devnet-v6.log. The first e2e attempt after
+the upgrade hit Devnet confirmation timeouts (30 s fixed timeout in the old send path); the client now confirms against
+lastValidBlockHeight, and the recorded run passed fully (3/3 suites, 31 expected rejections).

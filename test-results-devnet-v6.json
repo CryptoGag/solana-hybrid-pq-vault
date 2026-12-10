@@ -1,0 +1,407 @@
+[
+  {
+    "step": "initialize max_signatures > 2^depth (17 > 16)",
+    "rejected": true,
+    "error": "MaxSignaturesExceedsTree"
+  },
+  {
+    "step": "initialize max_signatures < 2",
+    "rejected": true,
+    "error": "InvalidMaxSignatures"
+  },
+  {
+    "step": "initialize(depth=4, secp256k1)",
+    "sig": "47Wxr7JaUyTgwDnzvBxsBdJA3aT8SzTd1xahcNiND47WAGGuGkC5YsegLVvhdVELighesDVB8GGz8qj2UjU1keFG",
+    "link": "https://explorer.solana.com/tx/47Wxr7JaUyTgwDnzvBxsBdJA3aT8SzTd1xahcNiND47WAGGuGkC5YsegLVvhdVELighesDVB8GGz8qj2UjU1keFG?cluster=devnet",
+    "cu": 14100,
+    "vaultState": "DYirTX4wEUM4yU6YubcUjmpHKBfHZg3QAzUxCddJMAjL",
+    "vault": "3sG6r8BruBJu5bVgygWQJY6NpzwN9DFzM14cWt9yHrEp"
+  },
+  {
+    "step": "deposit below rent-exempt minimum",
+    "rejected": true,
+    "error": "VaultBelowRentExempt"
+  },
+  {
+    "step": "deposit 0.02 SOL",
+    "sig": "YfWP317rUA33TEbgVaEhqv5KefZ4QrvSqEVApfB1bXck8bVBKzPKd3DDogM6xTmrrdL9VuomVZ65G4FvCmXDoTn",
+    "link": "https://explorer.solana.com/tx/YfWP317rUA33TEbgVaEhqv5KefZ4QrvSqEVApfB1bXck8bVBKzPKd3DDogM6xTmrrdL9VuomVZ65G4FvCmXDoTn?cluster=devnet",
+    "cu": 7450
+  },
+  {
+    "step": "spend#0 sig buffer tx 0",
+    "sig": "vwYgCCJnCuq3QwivuHh61c6GLAg46TnGsSQRArDoCHm7ZLDn57i3BqfFu4w3xETFhw5onqH1NCtXDw4UHEDooEH",
+    "link": "https://explorer.solana.com/tx/vwYgCCJnCuq3QwivuHh61c6GLAg46TnGsSQRArDoCHm7ZLDn57i3BqfFu4w3xETFhw5onqH1NCtXDw4UHEDooEH?cluster=devnet",
+    "cu": 7201
+  },
+  {
+    "step": "spend#0 sig buffer tx 1",
+    "sig": "3EWXPhv9oMSukbwazAKTc9nLoYZXtTzJgGpAXnkJorqUK7Fowm5nsrB3FoeeZo281fGEDnoSZQ5Pjo5vYNCkazGi",
+    "link": "https://explorer.solana.com/tx/3EWXPhv9oMSukbwazAKTc9nLoYZXtTzJgGpAXnkJorqUK7Fowm5nsrB3FoeeZo281fGEDnoSZQ5Pjo5vYNCkazGi?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "spend#0 sig buffer tx 2",
+    "sig": "2LQuBq4rk1ggQBdjx84sAX22he4UzNL7rQAxCiQaTY9k1hgDG56b46QtmumDgrt7v42CUjXC3kZQwihBpZfG1oFz",
+    "link": "https://explorer.solana.com/tx/2LQuBq4rk1ggQBdjx84sAX22he4UzNL7rQAxCiQaTY9k1hgDG56b46QtmumDgrt7v42CUjXC3kZQwihBpZfG1oFz?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "spend index 0 (secp256k1 hybrid)",
+    "sig": "3r98KBh9R7st8FN4d6FLy2EbAiC75JqSgxwC3N7UHPgKQ2NwbV3EvmsgMBYE9aoFvZkpCPgZzMjbPmGT8JQt9G72",
+    "link": "https://explorer.solana.com/tx/3r98KBh9R7st8FN4d6FLy2EbAiC75JqSgxwC3N7UHPgKQ2NwbV3EvmsgMBYE9aoFvZkpCPgZzMjbPmGT8JQt9G72?cluster=devnet",
+    "cu": 129015,
+    "mode": "buffer",
+    "sigBytes": 2274,
+    "inlineTxBytesWouldBe": null
+  },
+  {
+    "step": "client guard refuses to sign a used leaf (index 0, no tx sent)",
+    "rejected": true,
+    "error": "refusing to sign leaf 0"
+  },
+  {
+    "step": "replay index 0",
+    "rejected": true,
+    "error": "0x1773"
+  },
+  {
+    "step": "recover current_index",
+    "currentIndex": 1,
+    "maxSignatures": 16
+  },
+  {
+    "step": "spend index 1 (recovered keypair)",
+    "sig": "54JS9uZ9mkCLEg6CbDQHrfXVkiTsbFvLBUPC6AJGqv8RJXDg1RoqGzbkqADszmQDSshQvDcX1T9Tm29aASnTQ7cp",
+    "link": "https://explorer.solana.com/tx/54JS9uZ9mkCLEg6CbDQHrfXVkiTsbFvLBUPC6AJGqv8RJXDg1RoqGzbkqADszmQDSshQvDcX1T9Tm29aASnTQ7cp?cluster=devnet",
+    "cu": 129022,
+    "mode": "buffer",
+    "bufferTxs": 4
+  },
+  {
+    "step": "spend leaving dust (0 < remaining < rent min)",
+    "rejected": true,
+    "error": "VaultBelowRentExempt"
+  },
+  {
+    "step": "spend to fresh account below its rent minimum",
+    "rejected": true,
+    "error": "DestinationBelowRentExempt"
+  },
+  {
+    "step": "auth path one node short (open_sig_buffer length check)",
+    "rejected": true,
+    "error": "InvalidSignatureFormat"
+  },
+  {
+    "step": "header depth != stored depth (verifier)",
+    "rejected": true,
+    "error": "InvalidSignatureFormat"
+  },
+  {
+    "step": "valid PQ + bad classical (signature from another secp256k1 key)",
+    "rejected": true,
+    "error": "InvalidClassicalSignature"
+  },
+  {
+    "step": "valid PQ + classical signature over a different message",
+    "rejected": true,
+    "error": "InvalidClassicalSignature"
+  },
+  {
+    "step": "valid classical + bad PQ (PQ signature over a different message)",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "skip ahead index 5",
+    "rejected": true,
+    "error": "InvalidSignatureIndex"
+  },
+  {
+    "step": "destination substitution (both sigs were made for another recipient)",
+    "rejected": true,
+    "error": "InvalidClassicalSignature"
+  },
+  {
+    "step": "destination substitution (attacker has a valid classical sig but only the stolen PQ sig)",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "cross-cluster signature (mainnet tag)",
+    "rejected": true,
+    "error": "InvalidClassicalSignature"
+  },
+  {
+    "step": "cross-program signature (other program id)",
+    "rejected": true,
+    "error": "InvalidClassicalSignature"
+  },
+  {
+    "step": "Ed25519-only close (owner signer, no valid PQ or classical sig)",
+    "rejected": true,
+    "error": "InvalidClassicalSignature"
+  },
+  {
+    "step": "close: valid classical sig + forged PQ sig",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "close sig buffer tx 0",
+    "sig": "5Hnjt1fFpghUaVe1ytUx1WXn5pzLg8D6AbUWVo5GdjjDWpAoZf88HYbHaC4wHSJx3X8CEm7qM9x4LhBc4H5RJWpf",
+    "link": "https://explorer.solana.com/tx/5Hnjt1fFpghUaVe1ytUx1WXn5pzLg8D6AbUWVo5GdjjDWpAoZf88HYbHaC4wHSJx3X8CEm7qM9x4LhBc4H5RJWpf?cluster=devnet",
+    "cu": 3513
+  },
+  {
+    "step": "close sig buffer tx 1",
+    "sig": "4MtQyz98SrtkoNrkFGvgpnj8Gc5UowyNtGA47MDPn8pKi89jaYbpgM9CVqGKz7jjdaZpdtny6bhYWn3GsRMaTA63",
+    "link": "https://explorer.solana.com/tx/4MtQyz98SrtkoNrkFGvgpnj8Gc5UowyNtGA47MDPn8pKi89jaYbpgM9CVqGKz7jjdaZpdtny6bhYWn3GsRMaTA63?cluster=devnet",
+    "cu": 7201
+  },
+  {
+    "step": "close sig buffer tx 2",
+    "sig": "nAi3FD1W2mjzD3zT22M3rQcNsZ6L3ySHYapk4n9E3xoZKLom571DBbZvk8xmdRLvEoDMR2epYosmg7Urqpd3h9o",
+    "link": "https://explorer.solana.com/tx/nAi3FD1W2mjzD3zT22M3rQcNsZ6L3ySHYapk4n9E3xoZKLom571DBbZvk8xmdRLvEoDMR2epYosmg7Urqpd3h9o?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "close sig buffer tx 3",
+    "sig": "5FsWRRLTgpYxWWtC3ZxSVuGFZpys7dcF6wqQh5UgQRWyKT6NgoD1jqGnkJmZBQUf9yZqTwkhgtqpgNC4Pcian5cC",
+    "link": "https://explorer.solana.com/tx/5FsWRRLTgpYxWWtC3ZxSVuGFZpys7dcF6wqQh5UgQRWyKT6NgoD1jqGnkJmZBQUf9yZqTwkhgtqpgNC4Pcian5cC?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "close with PQ signature (index 2)",
+    "sig": "4QeUaF1JiVgdJxaWu3n5gx8Z2L4EmSUCcEBBN9ZtLfJuV9q5YxwSMtQxdDhT9wz6qjy3vPfyeTg27eC2jxebxqb4",
+    "link": "https://explorer.solana.com/tx/4QeUaF1JiVgdJxaWu3n5gx8Z2L4EmSUCcEBBN9ZtLfJuV9q5YxwSMtQxdDhT9wz6qjy3vPfyeTg27eC2jxebxqb4?cluster=devnet",
+    "cu": 123202,
+    "mode": "buffer"
+  },
+  {
+    "step": "sweep throwaway owner -> provider wallet",
+    "swept": 46808700,
+    "ownerBefore": 46813700,
+    "ownerLeft": 0,
+    "sig": "2yfzwani97YgX79XqNdwrSNNCgpuTACxMkgspitqhSFcowRVxXv4ouPkLai1u3evS5i25nuxrtt7VebhKm5YdmN8",
+    "link": "https://explorer.solana.com/tx/2yfzwani97YgX79XqNdwrSNNCgpuTACxMkgspitqhSFcowRVxXv4ouPkLai1u3evS5i25nuxrtt7VebhKm5YdmN8?cluster=devnet"
+  },
+  {
+    "step": "initialize Ed25519Owner with a non-zero classical key",
+    "rejected": true,
+    "error": "InvalidClassicalKey"
+  },
+  {
+    "step": "initialize(depth=4, ed25519Owner)",
+    "sig": "4y9uLjiiH4fEAchgAa2ic471LpxVb2gnKzgAbGqtKJthLzpmVytPY84hHfSwicbaCp6iMWN3w79DnjM5dqjHYHMj",
+    "link": "https://explorer.solana.com/tx/4y9uLjiiH4fEAchgAa2ic471LpxVb2gnKzgAbGqtKJthLzpmVytPY84hHfSwicbaCp6iMWN3w79DnjM5dqjHYHMj?cluster=devnet",
+    "cu": 9602,
+    "vaultState": "Dp7Lm6CPqTsgrcCEF3pibvVRC3E7DP72YaGBUK7cH3Bg",
+    "owner": "EE8v8Xuu9ShhjVEGZqCWr7DwikEQoE6J4MNhYr1aMQrr",
+    "payer": "Cu58sQCHe3eKiYfn4sNSsXqSH1QdaH1yPtP2dPYVQBuu"
+  },
+  {
+    "step": "deposit 0.02 SOL (ed25519Owner vault)",
+    "sig": "3RGmkgya3xow47G1AfAsEsRLYF2vzhakoNRiBCzu4q6wiazk1StpGW7V9Lw9xAyP9Ng4NKm4XajuqEEZAtGVzNyN",
+    "link": "https://explorer.solana.com/tx/3RGmkgya3xow47G1AfAsEsRLYF2vzhakoNRiBCzu4q6wiazk1StpGW7V9Lw9xAyP9Ng4NKm4XajuqEEZAtGVzNyN?cluster=devnet",
+    "cu": 7449
+  },
+  {
+    "step": "ed25519Owner: client refuses to spend without the owner keypair (no tx sent)",
+    "rejected": true,
+    "error": "pass the vault owner keypair"
+  },
+  {
+    "step": "ed25519Owner: valid PQ, owner account omitted",
+    "rejected": true,
+    "error": "OwnerSignatureRequired"
+  },
+  {
+    "step": "ed25519Owner: valid PQ, owner account present but not signing",
+    "rejected": true,
+    "error": "AccountNotSigner"
+  },
+  {
+    "step": "ed25519Owner: valid PQ, attacker signs as owner",
+    "rejected": true,
+    "error": "OwnerSignatureRequired"
+  },
+  {
+    "step": "ed25519Owner: owner signs, bad PQ (signed for another recipient)",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "ed25519Owner: owner signs, forged PQ (random bytes)",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "ed25519Owner: unexpected secp256k1 signature",
+    "rejected": true,
+    "error": "UnexpectedClassicalSignature"
+  },
+  {
+    "step": "journal refuses a second message on leaf 0 (no tx sent)",
+    "rejected": true,
+    "error": "already signed a different message"
+  },
+  {
+    "step": "ed25519Owner spend#0 sig buffer tx 0",
+    "sig": "2EBuNeRP4hbPoZDgodW2ZvhNoKveVUpZbjGtMEf71pyX4krA3h97Gz4qRDEmrrnn1ePxk7GzUeUHDcRx5no14oK8",
+    "link": "https://explorer.solana.com/tx/2EBuNeRP4hbPoZDgodW2ZvhNoKveVUpZbjGtMEf71pyX4krA3h97Gz4qRDEmrrnn1ePxk7GzUeUHDcRx5no14oK8?cluster=devnet",
+    "cu": 3513
+  },
+  {
+    "step": "ed25519Owner spend#0 sig buffer tx 1",
+    "sig": "4FXscgHNwZ478niwZKUQA8tqoYBXu7gTVtvW3EqXzEsJQwsjZLAmNzYVqv5iLwVwncXWZQ8AoCnNKnjmQHC5huJ3",
+    "link": "https://explorer.solana.com/tx/4FXscgHNwZ478niwZKUQA8tqoYBXu7gTVtvW3EqXzEsJQwsjZLAmNzYVqv5iLwVwncXWZQ8AoCnNKnjmQHC5huJ3?cluster=devnet",
+    "cu": 8700
+  },
+  {
+    "step": "ed25519Owner spend#0 sig buffer tx 2",
+    "sig": "4K756Vivzzzs1crFTxqHMSjWHwHF11awuoi1JcKQSeARPjam6kFL2ZEHpdALHUiR3QHvLurJE3NvLjfCwc8PyXaU",
+    "link": "https://explorer.solana.com/tx/4K756Vivzzzs1crFTxqHMSjWHwHF11awuoi1JcKQSeARPjam6kFL2ZEHpdALHUiR3QHvLurJE3NvLjfCwc8PyXaU?cluster=devnet",
+    "cu": 3876
+  },
+  {
+    "step": "ed25519Owner spend#0 sig buffer tx 3",
+    "sig": "3kJUSvhLLvb1QevUv952XdZC2nHSJWjHGST5qNAzrYc4gSUZML8QaM7RW3v5PvpUojReby5Dgh5oGBvhpy11ZBzy",
+    "link": "https://explorer.solana.com/tx/3kJUSvhLLvb1QevUv952XdZC2nHSJWjHGST5qNAzrYc4gSUZML8QaM7RW3v5PvpUojReby5Dgh5oGBvhpy11ZBzy?cluster=devnet",
+    "cu": 3876
+  },
+  {
+    "step": "spend index 0 (ed25519Owner hybrid: owner co-signs, relayer pays)",
+    "sig": "3KDMidweQ7RJcNKeGedC4kmnJtcZbf9AFnA8nqt7jexfWaHR5zX2hQztzhrE6tR35GFUeSoWdAxaptAHNdsoCLXq",
+    "link": "https://explorer.solana.com/tx/3KDMidweQ7RJcNKeGedC4kmnJtcZbf9AFnA8nqt7jexfWaHR5zX2hQztzhrE6tR35GFUeSoWdAxaptAHNdsoCLXq?cluster=devnet",
+    "cu": 93881,
+    "mode": "buffer",
+    "sigBytes": 2274
+  },
+  {
+    "step": "ed25519Owner: replay index 0 (owner signs)",
+    "rejected": true,
+    "error": "InvalidSignatureIndex"
+  },
+  {
+    "step": "ed25519Owner close: valid PQ, owner not signing",
+    "rejected": true,
+    "error": "OwnerSignatureRequired"
+  },
+  {
+    "step": "ed25519Owner close: owner signs, bad PQ",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "ed25519Owner close sig buffer tx 0",
+    "sig": "3oV8zBXgLjytCLsY7uBk4VjvdF41DukKMjZ7G93G5yaqrA7HYs8m125FtwEkVE3PNTcu9FhGob5KMsyrbS17zS9h",
+    "link": "https://explorer.solana.com/tx/3oV8zBXgLjytCLsY7uBk4VjvdF41DukKMjZ7G93G5yaqrA7HYs8m125FtwEkVE3PNTcu9FhGob5KMsyrbS17zS9h?cluster=devnet",
+    "cu": 3513
+  },
+  {
+    "step": "ed25519Owner close sig buffer tx 1",
+    "sig": "9yU7Zo6wEPMHovzNi6kefTFmbVcEJjmWbPJUfnkUngru9pqrHjKFZRpFkqnpMpmycZZXc6p2MyBqpRjvawsFiR8",
+    "link": "https://explorer.solana.com/tx/9yU7Zo6wEPMHovzNi6kefTFmbVcEJjmWbPJUfnkUngru9pqrHjKFZRpFkqnpMpmycZZXc6p2MyBqpRjvawsFiR8?cluster=devnet",
+    "cu": 8700
+  },
+  {
+    "step": "ed25519Owner close sig buffer tx 2",
+    "sig": "iC1SrkQvAn4gWy7VVxKHYkJNQhbJMXRvworG97jM23b4RVLF8UbNdutTYmbzmmDYS6YGuzE3k2c8duusAcm9GHm",
+    "link": "https://explorer.solana.com/tx/iC1SrkQvAn4gWy7VVxKHYkJNQhbJMXRvworG97jM23b4RVLF8UbNdutTYmbzmmDYS6YGuzE3k2c8duusAcm9GHm?cluster=devnet",
+    "cu": 3876
+  },
+  {
+    "step": "ed25519Owner close sig buffer tx 3",
+    "sig": "BnHgSKSJnavbh4wrHmHePjaVrUAPYHFFFpX9mxrdYtTBqdPACDTNpFj4o6d1uSti2RBNwEd97XsgSS6xAjM6mkQ",
+    "link": "https://explorer.solana.com/tx/BnHgSKSJnavbh4wrHmHePjaVrUAPYHFFFpX9mxrdYtTBqdPACDTNpFj4o6d1uSti2RBNwEd97XsgSS6xAjM6mkQ?cluster=devnet",
+    "cu": 3876
+  },
+  {
+    "step": "close (ed25519Owner, index 1)",
+    "sig": "4UMp7Vh9wPQ9tHoPynt85XA25eMuV3aTpj8jC68zUqyn9tBs9H3SagRYgL27YGBHvPzdfo6eDMW3AkiB7gB7frbb",
+    "link": "https://explorer.solana.com/tx/4UMp7Vh9wPQ9tHoPynt85XA25eMuV3aTpj8jC68zUqyn9tBs9H3SagRYgL27YGBHvPzdfo6eDMW3AkiB7gB7frbb?cluster=devnet",
+    "cu": 92999,
+    "mode": "buffer"
+  },
+  {
+    "step": "sweep throwaway owner -> provider wallet",
+    "swept": 18808700,
+    "ownerBefore": 18813700,
+    "ownerLeft": 0,
+    "sig": "548HKFVKvAg8gCC7SMdieWgMkpefcqvWgUvFitHNujVYjazhPwYJtBGMfto3WgXV3SJZbgkNNDpdVNWS4UzvAFiu",
+    "link": "https://explorer.solana.com/tx/548HKFVKvAg8gCC7SMdieWgMkpefcqvWgUvFitHNujVYjazhPwYJtBGMfto3WgXV3SJZbgkNNDpdVNWS4UzvAFiu?cluster=devnet"
+  },
+  {
+    "step": "initialize(depth=10, secp256k1)",
+    "sig": "34ErE2NcQNA9igSpEeKSSHHQ39MUPwdGiTNimAT2NwfjCd4WuVnAeF8yRS6CCZQ3aKEbMrcRUbLCWMiWyf4mLps1",
+    "link": "https://explorer.solana.com/tx/34ErE2NcQNA9igSpEeKSSHHQ39MUPwdGiTNimAT2NwfjCd4WuVnAeF8yRS6CCZQ3aKEbMrcRUbLCWMiWyf4mLps1?cluster=devnet",
+    "cu": 12600
+  },
+  {
+    "step": "deposit 0.01 SOL",
+    "sig": "2JcieGBnyFe4jcTwLCDrazryHsLFTXChCmFuHWGwRrhYbrwYdMkxjc5XENLz1PVdcJzYxkN3xDcziz7nPJvAn6dv",
+    "link": "https://explorer.solana.com/tx/2JcieGBnyFe4jcTwLCDrazryHsLFTXChCmFuHWGwRrhYbrwYdMkxjc5XENLz1PVdcJzYxkN3xDcziz7nPJvAn6dv?cluster=devnet",
+    "cu": 7450
+  },
+  {
+    "step": "sig buffer tx 0",
+    "sig": "2MjGToEBLDWy3NcyvXptwkxLSyy6Vdpz8m3Ap8qPzgX6EBjeMevAZHavnmXpzE86Ud3MDUakbLTSmWsY72Jo7PdP",
+    "link": "https://explorer.solana.com/tx/2MjGToEBLDWy3NcyvXptwkxLSyy6Vdpz8m3Ap8qPzgX6EBjeMevAZHavnmXpzE86Ud3MDUakbLTSmWsY72Jo7PdP?cluster=devnet",
+    "cu": 11701
+  },
+  {
+    "step": "sig buffer tx 1",
+    "sig": "4hhKnn22rA4AQsdSVwFN5GCqTeSaSaKjsse5ybABwBcPeFGjdANA86MFMuTVitkodZ2ahMvackcMWhYB51E6rHWP",
+    "link": "https://explorer.solana.com/tx/4hhKnn22rA4AQsdSVwFN5GCqTeSaSaKjsse5ybABwBcPeFGjdANA86MFMuTVitkodZ2ahMvackcMWhYB51E6rHWP?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "sig buffer tx 2",
+    "sig": "m5UejmVEgFsCVJmgTtvG54r2apESbfUEbyEjT3RTP8pQSGZH9axbweWKmJnESTco76SZd9PTrACEGrhG2QxYDXb",
+    "link": "https://explorer.solana.com/tx/m5UejmVEgFsCVJmgTtvG54r2apESbfUEbyEjT3RTP8pQSGZH9axbweWKmJnESTco76SZd9PTrACEGrhG2QxYDXb?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "spend_from_buffer index 0",
+    "sig": "3qABP9jdwkQ7jibJYFU3A8KFgbVZv3Z5p5vxTrCwFf6ndRTeGE62VmfoLVVtmSoFpvJLbQuKZbcNkx8NrJwSeBN7",
+    "link": "https://explorer.solana.com/tx/3qABP9jdwkQ7jibJYFU3A8KFgbVZv3Z5p5vxTrCwFf6ndRTeGE62VmfoLVVtmSoFpvJLbQuKZbcNkx8NrJwSeBN7?cluster=devnet",
+    "cu": 132675,
+    "mode": "buffer",
+    "inlineTxBytesWouldBe": null
+  },
+  {
+    "step": "close sig buffer tx 0",
+    "sig": "bs4pHUjsjhcFMBcoiNg7zt67BrzHFuUExKUdrJ8wJHhsZ9ZrjzkVPGhgyzpabqmaSNZyvMwzua93Ks52ioT5aS2",
+    "link": "https://explorer.solana.com/tx/bs4pHUjsjhcFMBcoiNg7zt67BrzHFuUExKUdrJ8wJHhsZ9ZrjzkVPGhgyzpabqmaSNZyvMwzua93Ks52ioT5aS2?cluster=devnet",
+    "cu": 11701
+  },
+  {
+    "step": "close sig buffer tx 1",
+    "sig": "5UxwzEqx7q7yMy9YY8dyaXJuymJBgdBtupWsaXcHNah1vzWTQ2MeWduEKuh8yuy7QEHnMS95ngWDrgVgVHevXpK",
+    "link": "https://explorer.solana.com/tx/5UxwzEqx7q7yMy9YY8dyaXJuymJBgdBtupWsaXcHNah1vzWTQ2MeWduEKuh8yuy7QEHnMS95ngWDrgVgVHevXpK?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "close sig buffer tx 2",
+    "sig": "5dEUn4mZuqA9zhbsrrQpw6pzsUuGK65nPrnrHFpZww4c17Hb24aCFp6MXEHtd61RVArBEJqrkae6LKhovRcPG71P",
+    "link": "https://explorer.solana.com/tx/5dEUn4mZuqA9zhbsrrQpw6pzsUuGK65nPrnrHFpZww4c17Hb24aCFp6MXEHtd61RVArBEJqrkae6LKhovRcPG71P?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "close_from_buffer (depth=10)",
+    "sig": "5PwUtDYU76EHufXEvbrFLWm6zJ8aGGX6wicp83W72TxZ4wg1u9Bzf2wzfRCPTfDVjuBHwG87QicDz6RSw4QCXvA3",
+    "link": "https://explorer.solana.com/tx/5PwUtDYU76EHufXEvbrFLWm6zJ8aGGX6wicp83W72TxZ4wg1u9Bzf2wzfRCPTfDVjuBHwG87QicDz6RSw4QCXvA3?cluster=devnet",
+    "cu": 121957,
+    "mode": "buffer"
+  },
+  {
+    "step": "sweep throwaway owner -> provider wallet",
+    "swept": 49808700,
+    "ownerBefore": 49813700,
+    "ownerLeft": 0,
+    "sig": "4Sd3sxVWKQQPfbiaPVzREQ9LXaYn6Rg1gSFGFFN1qZ28BkbHyE9vGvk2Pb39eJnAGcJyhpoUPbiEiJbRqM4sczMC",
+    "link": "https://explorer.solana.com/tx/4Sd3sxVWKQQPfbiaPVzREQ9LXaYn6Rg1gSFGFFN1qZ28BkbHyE9vGvk2Pb39eJnAGcJyhpoUPbiEiJbRqM4sczMC?cluster=devnet"
+  }
+]

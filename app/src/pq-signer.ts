@@ -13,8 +13,18 @@ import { classicalPublicKey, deriveSecp256k1Secret, signClassical } from "./clas
  *   Signature = [3][depth][67*32][depth*32] = 2146 + 32*depth bytes
  *     depth 4: 2274 B, depth 8: 2402 B, depth 10: 2466 B
  *   => always submitted through the on-chain signature buffer (> 1232 B tx limit).
- * The public seed is derived from the master seed, so one 32-byte backup plus
- * VaultState.current_index fully restores the signer.
+ * The public seed is derived from the PQ master seed, so the PQ seed plus
+ * VaultState.current_index fully restores the PQ signer.
+ *
+ * Seeds (recommended default: SEPARATE):
+ *   - generate(depth) draws two independent 32-byte seeds: `masterSeed` (PQ / WOTS+)
+ *     and `classicalSeed` (secp256k1). Back up both; stealing one does not give the other.
+ *   - fromSeeds(pqSeed, classicalSeed, depth) restores that setup.
+ *   - fromSeed(seed, depth) / generate(depth, { seedMode: "single" }) is the legacy
+ *     single-seed mode: both keys come from one seed (domain-separated), one backup,
+ *     but one theft compromises both halves.
+ *   - For Ed25519Owner vaults the classical half is the owner's Solana keypair, which
+ *     is independent of the PQ seed by construction; the secp256k1 key is unused.
  */
 
 export const SIG_VERSION_WOTS_V3 = 3;
@@ -181,7 +191,11 @@ export function verifyPqSignature(
 
 /** Stateful XMSS-style keypair: 2^depth WOTS+ v3 leaves under one Merkle root. */
 export class StatefulPqKeypair {
+  /** PQ (WOTS+) master seed. */
   public readonly masterSeed: Buffer;
+  /** Seed of the secp256k1 key (== masterSeed in single-seed mode). */
+  public readonly classicalSeed: Buffer;
+  public readonly seedMode: "separate" | "single";
   public readonly publicSeed: Buffer;
   public readonly depth: number;
   public readonly maxSignatures: number;
@@ -189,11 +203,13 @@ export class StatefulPqKeypair {
   private localNextIndex = 0;
   private readonly levels: Buffer[][];
 
-  private constructor(masterSeed: Buffer, depth: number) {
-    if (!Number.isInteger(depth) || depth < 1 || depth > 10) {
-      throw new Error("WOTS+ tree depth must be an integer between 1 and 10");
+  private constructor(masterSeed: Buffer, depth: number, classicalSeed?: Buffer) {
+    if (!Number.isInteger(depth) || depth < 1 || depth > MAX_MERKLE_DEPTH) {
+      throw new Error(`WOTS+ tree depth must be an integer between 1 and ${MAX_MERKLE_DEPTH}`);
     }
     this.masterSeed = Buffer.from(masterSeed);
+    this.classicalSeed = Buffer.from(classicalSeed ?? masterSeed);
+    this.seedMode = classicalSeed ? "separate" : "single";
     this.publicSeed = sha256(DOMAIN_PUBSEED, this.masterSeed);
     this.depth = depth;
     this.maxSignatures = 1 << depth;
@@ -216,18 +232,47 @@ export class StatefulPqKeypair {
     this.publicKeyRoot = cur[0];
   }
 
-  public static generate(depth = 4): StatefulPqKeypair {
-    return new StatefulPqKeypair(randomBytes(32), depth);
+  /**
+   * New keypair. Default: two independent random seeds (PQ + secp256k1), the
+   * recommended setup. `{ seedMode: "single" }` derives both from one seed (legacy).
+   * Depth 14 (16,384 leaves) takes a while in pure JS (~1.1M SHA-256 per 1k leaves).
+   */
+  public static generate(depth = 4, opts: { seedMode?: "separate" | "single" } = {}): StatefulPqKeypair {
+    return (opts.seedMode ?? "separate") === "separate"
+      ? new StatefulPqKeypair(randomBytes(32), depth, randomBytes(32))
+      : new StatefulPqKeypair(randomBytes(32), depth);
   }
 
+  /** Legacy single-seed restore: PQ and secp256k1 keys both derived from `masterSeed`. */
   public static fromSeed(masterSeed: Uint8Array, depth = 4): StatefulPqKeypair {
     if (masterSeed.length !== 32) throw new Error("masterSeed must be exactly 32 bytes");
     return new StatefulPqKeypair(Buffer.from(masterSeed), depth);
   }
 
-  /** secp256k1 secret derived from the same master seed (domain-separated), see classical.ts. */
+  /** Separate-seed restore (recommended): independent PQ seed and secp256k1 seed. */
+  public static fromSeeds(pqSeed: Uint8Array, classicalSeed: Uint8Array, depth = 4): StatefulPqKeypair {
+    if (pqSeed.length !== 32 || classicalSeed.length !== 32) throw new Error("seeds must be exactly 32 bytes");
+    if (Buffer.from(pqSeed).equals(Buffer.from(classicalSeed))) throw new Error("separate seeds must differ (use fromSeed for single-seed mode)");
+    return new StatefulPqKeypair(Buffer.from(pqSeed), depth, Buffer.from(classicalSeed));
+  }
+
+  /** Restore from `backup()` output. */
+  public static fromBackup(b: { pqSeed: Uint8Array; classicalSeed?: Uint8Array; depth: number }): StatefulPqKeypair {
+    return b.classicalSeed && !Buffer.from(b.classicalSeed).equals(Buffer.from(b.pqSeed))
+      ? StatefulPqKeypair.fromSeeds(b.pqSeed, b.classicalSeed, b.depth)
+      : StatefulPqKeypair.fromSeed(b.pqSeed, b.depth);
+  }
+
+  /** Secret material to back up offline (store the two seeds in different places when separate). */
+  public backup(): { pqSeed: Buffer; classicalSeed?: Buffer; depth: number; seedMode: "separate" | "single" } {
+    return this.seedMode === "separate"
+      ? { pqSeed: Buffer.from(this.masterSeed), classicalSeed: Buffer.from(this.classicalSeed), depth: this.depth, seedMode: this.seedMode }
+      : { pqSeed: Buffer.from(this.masterSeed), depth: this.depth, seedMode: this.seedMode };
+  }
+
+  /** secp256k1 secret derived from the classical seed (domain-separated), see classical.ts. */
   public get classicalSecret(): Buffer {
-    return deriveSecp256k1Secret(this.masterSeed);
+    return deriveSecp256k1Secret(this.classicalSeed);
   }
   /** 64-byte uncompressed secp256k1 public key stored in VaultState.classical_pubkey. */
   public get classicalPublicKey(): Buffer {

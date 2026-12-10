@@ -10,12 +10,12 @@
     "error": "InvalidMaxSignatures"
   },
   {
-    "step": "initialize(depth=4)",
-    "sig": "2E5H44Jz26CUnmGqg6uBKNPsSsQtcFECGrL3CX4GL6tG2sqsavU1RqGgxMiPFBGnUnRA8vGvP3U8cSAFMfYszPqo",
-    "link": "2E5H44Jz26CUnmGqg6uBKNPsSsQtcFECGrL3CX4GL6tG2sqsavU1RqGgxMiPFBGnUnRA8vGvP3U8cSAFMfYszPqo",
-    "cu": 12140,
-    "vaultState": "HKFrs1yLpbT5hzejy85uYxBswB9gRVvf52EpEWo6AkaM",
-    "vault": "HHBqojK3C2DCopcdBfsSTAYgEHWFTW9QsavhniVpWWc1"
+    "step": "initialize(depth=4, secp256k1)",
+    "sig": "4YaQBApSwJjctNCAMdN3npC4izutPK3fHpyBjF6vpiiziScysS5mf39h2h1PcSPEYRAaJ1J3aacxn8T6m1XW2HTj",
+    "link": "4YaQBApSwJjctNCAMdN3npC4izutPK3fHpyBjF6vpiiziScysS5mf39h2h1PcSPEYRAaJ1J3aacxn8T6m1XW2HTj",
+    "cu": 12600,
+    "vaultState": "HxnbSAN9cPCFLi1wrZM9XAzWWkCMexGV5cQddKGPUP8k",
+    "vault": "8keYGak7u8aKaMXdQ3pEwNv8pKV3VGw122gufgrMtw2K"
   },
   {
     "step": "deposit below rent-exempt minimum",
@@ -24,36 +24,41 @@
   },
   {
     "step": "deposit 0.02 SOL",
-    "sig": "4YyDiQpqC59U1gGHKDrgmewXCDwfzr4otK2MtzmjA56BFpJd7ebKXrgue4d16ZWXzqVR9bT4f7VsZ6Ynn2kxKnpo",
-    "link": "4YyDiQpqC59U1gGHKDrgmewXCDwfzr4otK2MtzmjA56BFpJd7ebKXrgue4d16ZWXzqVR9bT4f7VsZ6Ynn2kxKnpo",
-    "cu": 7367
+    "sig": "3eTz3gMq9v2dSvG2ywjB3XZMGM2FoDDsxVavepeSVoe5Hjeyqeb9VGGsKvksBjACrTFdKcfXvgEr5vGJKxWzeeWH",
+    "link": "3eTz3gMq9v2dSvG2ywjB3XZMGM2FoDDsxVavepeSVoe5Hjeyqeb9VGGsKvksBjACrTFdKcfXvgEr5vGJKxWzeeWH",
+    "cu": 7450
   },
   {
     "step": "spend#0 sig buffer tx 0",
-    "sig": "5RdNC6QLLLZKxmWE5acWEfWd68o7BCASgpNfn7nQwcYusf1kunFht8tQfhQeqDERjtN73HVTUvARxKLurxoh5JRL",
-    "link": "5RdNC6QLLLZKxmWE5acWEfWd68o7BCASgpNfn7nQwcYusf1kunFht8tQfhQeqDERjtN73HVTUvARxKLurxoh5JRL",
-    "cu": 8620
+    "sig": "3tfRsHDngM2Sq3iukFbv7EX2aQjFLQbN3msbgQSg5aj3tcBavZwR25c2kJKVH5i7iygPsR4ehgPJeL7SFGbmXPLw",
+    "link": "3tfRsHDngM2Sq3iukFbv7EX2aQjFLQbN3msbgQSg5aj3tcBavZwR25c2kJKVH5i7iygPsR4ehgPJeL7SFGbmXPLw",
+    "cu": 7201
   },
   {
     "step": "spend#0 sig buffer tx 1",
-    "sig": "2fNuHby7EDxgBqf99un8yk5LTetrQK6NvN7PDNoJ8AZchZiBfkyhT8jhMnAKrpByLZVgqEdQzUq3u9vUTxnZ1M2W",
-    "link": "2fNuHby7EDxgBqf99un8yk5LTetrQK6NvN7PDNoJ8AZchZiBfkyhT8jhMnAKrpByLZVgqEdQzUq3u9vUTxnZ1M2W",
+    "sig": "4aSHj4mSpSKNiY6XxSzR5P5oMpi6LHUdHJWd7i53oHWQLy8J2FM6SnpEzY9eM4zFhakcUSjYWtx9oAau8uFha446",
+    "link": "4aSHj4mSpSKNiY6XxSzR5P5oMpi6LHUdHJWd7i53oHWQLy8J2FM6SnpEzY9eM4zFhakcUSjYWtx9oAau8uFha446",
     "cu": 3877
   },
   {
     "step": "spend#0 sig buffer tx 2",
-    "sig": "3oFaCo4WCKSg8ZiBoLvicVbHUBbRnZAjnwNhW8BjtVmVmCBRygwQW81H88sStdRJGmkFj44EMXVZdYhJQhimFXyG",
-    "link": "3oFaCo4WCKSg8ZiBoLvicVbHUBbRnZAjnwNhW8BjtVmVmCBRygwQW81H88sStdRJGmkFj44EMXVZdYhJQhimFXyG",
+    "sig": "2vCB3NhyZFdwmnbeAuBUPtty5ST9cK1hoP6rsd6HE9P9MWzeZGrF7af9rVPQP9Vz5nK58EqkvWGwjXNbAyK23go2",
+    "link": "2vCB3NhyZFdwmnbeAuBUPtty5ST9cK1hoP6rsd6HE9P9MWzeZGrF7af9rVPQP9Vz5nK58EqkvWGwjXNbAyK23go2",
     "cu": 3877
   },
   {
-    "step": "spend index 0",
-    "sig": "agK9hq2wCRATembzUeooS5gJ81r938E1acg58gVjauV7jDHND7Mx6BkUkAtQPp8mVqVDGwr41dfhRUG5n6MfGLE",
-    "link": "agK9hq2wCRATembzUeooS5gJ81r938E1acg58gVjauV7jDHND7Mx6BkUkAtQPp8mVqVDGwr41dfhRUG5n6MfGLE",
-    "cu": 125737,
+    "step": "spend index 0 (secp256k1 hybrid)",
+    "sig": "2kYSNYAZPbitZy6AqvfiK7nEAqJ1aHBEWb3D9jQyJJ6gAkXcR8tsVfzUSqzxHVatSzNdoSm8owF9HdrMxhLJ4r6Y",
+    "link": "2kYSNYAZPbitZy6AqvfiK7nEAqJ1aHBEWb3D9jQyJJ6gAkXcR8tsVfzUSqzxHVatSzNdoSm8owF9HdrMxhLJ4r6Y",
+    "cu": 131466,
     "mode": "buffer",
     "sigBytes": 2274,
     "inlineTxBytesWouldBe": null
+  },
+  {
+    "step": "client guard refuses to sign a used leaf (index 0, no tx sent)",
+    "rejected": true,
+    "error": "refusing to sign leaf 0"
   },
   {
     "step": "replay index 0",
@@ -67,9 +72,9 @@
   },
   {
     "step": "spend index 1 (recovered keypair)",
-    "sig": "4xPbLSwi68FUnXWDWpeEm2XdrG4G1LhhmmMu98ahkLCZ8QdMfDmiE1ng22NymWBGqTRKQDvPcUGT43Tj3P1zxrxC",
-    "link": "4xPbLSwi68FUnXWDWpeEm2XdrG4G1LhhmmMu98ahkLCZ8QdMfDmiE1ng22NymWBGqTRKQDvPcUGT43Tj3P1zxrxC",
-    "cu": 120833,
+    "sig": "3v5DB2psW29YUWfpwDP3fZZWm3oyJKqDsjDHMT2n6r5PWk7S6sKWs3VqgsMNY8GbpN4vS5kpvxo9wxJsQmZimQkX",
+    "link": "3v5DB2psW29YUWfpwDP3fZZWm3oyJKqDsjDHMT2n6r5PWk7S6sKWs3VqgsMNY8GbpN4vS5kpvxo9wxJsQmZimQkX",
+    "cu": 136396,
     "mode": "buffer",
     "bufferTxs": 4
   },
@@ -145,112 +150,258 @@
   },
   {
     "step": "close sig buffer tx 0",
-    "sig": "5XyVqabhxWB3nbcZkNn6Wn2nLrE6z3nrVBHxMED3SUA2yg7rxcDBsNUDP9SaJ3zSqBA19iEqcMLosfwEf22bW9VA",
-    "link": "5XyVqabhxWB3nbcZkNn6Wn2nLrE6z3nrVBHxMED3SUA2yg7rxcDBsNUDP9SaJ3zSqBA19iEqcMLosfwEf22bW9VA",
+    "sig": "3kbhe4t6s8bxMfJuG6B3ZZEZ3r6gesBNLyoot91DU79Sath5N3fMsVkqzSHQGU6wkiaEkdA8N7jUezn7mdLuRrw9",
+    "link": "3kbhe4t6s8bxMfJuG6B3ZZEZ3r6gesBNLyoot91DU79Sath5N3fMsVkqzSHQGU6wkiaEkdA8N7jUezn7mdLuRrw9",
     "cu": 3513
   },
   {
     "step": "close sig buffer tx 1",
-    "sig": "dgHUvorBH1kPKpdeSNug8CnAoRrtqcq2DpFnKrAhpGzLbTQhsxuzc6KmZnVBJKN3vnffdBfLmWVVaKJFUqT4hCE",
-    "link": "dgHUvorBH1kPKpdeSNug8CnAoRrtqcq2DpFnKrAhpGzLbTQhsxuzc6KmZnVBJKN3vnffdBfLmWVVaKJFUqT4hCE",
-    "cu": 8620
+    "sig": "3FP2cyDsBy3qyVrv8i2Fid1NV6xW263PXS1QHTLAH7Gdjor1XBQNFrcpWMLoGCyPYxcnLah9Qs7zaSdv8QoCY2Fo",
+    "link": "3FP2cyDsBy3qyVrv8i2Fid1NV6xW263PXS1QHTLAH7Gdjor1XBQNFrcpWMLoGCyPYxcnLah9Qs7zaSdv8QoCY2Fo",
+    "cu": 7201
   },
   {
     "step": "close sig buffer tx 2",
-    "sig": "6Yf4SdoKR2Zfwf2ppWgKEpZLe3rwR4xqPRHevoaoFVnAQdXt4w6fg3a5jCBarqSJzpTW5J68NCSfwP7HQdFoZFA",
-    "link": "6Yf4SdoKR2Zfwf2ppWgKEpZLe3rwR4xqPRHevoaoFVnAQdXt4w6fg3a5jCBarqSJzpTW5J68NCSfwP7HQdFoZFA",
+    "sig": "55oAqvQHBxVt2aKQ9YFyL54kSwRm36jQtJeopZsAnxzNiUeDHqjGNybJJgg6MX2qDHkaskuBVyKniabsPRPQPyGi",
+    "link": "55oAqvQHBxVt2aKQ9YFyL54kSwRm36jQtJeopZsAnxzNiUeDHqjGNybJJgg6MX2qDHkaskuBVyKniabsPRPQPyGi",
     "cu": 3877
   },
   {
     "step": "close sig buffer tx 3",
-    "sig": "28t2eBMShLQHMtHeHoCJAggvNtvFVTj8qxC5W36D9q2RADpZxGgqSoxKgr6L1n2zfLgxkpmPXw1DPWoZvXsibEEa",
-    "link": "28t2eBMShLQHMtHeHoCJAggvNtvFVTj8qxC5W36D9q2RADpZxGgqSoxKgr6L1n2zfLgxkpmPXw1DPWoZvXsibEEa",
+    "sig": "3D37zbk9SvpMbumV8UdRQc2ZsjLpknpB3Qxcmv6fJYGr8m1ZkWWCfY1uYSSiEX4iBzGQn65xdga6cEz96SMHWVFb",
+    "link": "3D37zbk9SvpMbumV8UdRQc2ZsjLpknpB3Qxcmv6fJYGr8m1ZkWWCfY1uYSSiEX4iBzGQn65xdga6cEz96SMHWVFb",
     "cu": 3877
   },
   {
     "step": "close with PQ signature (index 2)",
-    "sig": "3WzMakE74tRxpZSVCKq9uXB1YeAiPg9Eood3skJsxoTFe8sNDdo5yNYjfazdfDzzRkgVKqf5FSRFoFWBgsyU4ttg",
-    "link": "3WzMakE74tRxpZSVCKq9uXB1YeAiPg9Eood3skJsxoTFe8sNDdo5yNYjfazdfDzzRkgVKqf5FSRFoFWBgsyU4ttg",
-    "cu": 122457,
+    "sig": "3iw5gHXf3zAm4DkYteihga597NkEEfms18Wi62GmsDn9ZRvLGeoDGg4x3db84UBkqEfmZSj6danhoZJN1WJhAjs9",
+    "link": "3iw5gHXf3zAm4DkYteihga597NkEEfms18Wi62GmsDn9ZRvLGeoDGg4x3db84UBkqEfmZSj6danhoZJN1WJhAjs9",
+    "cu": 128137,
     "mode": "buffer"
   },
   {
     "step": "sweep throwaway owner -> provider wallet",
-    "swept": 45995000,
-    "ownerBefore": 46000000,
+    "swept": 48194360,
+    "ownerBefore": 48199360,
     "ownerLeft": 0,
-    "sig": "5JvfVqXM9sfeKvJ1r2hCMpg9UqfQ9Yo8eEpFsiC5hTjrzsHmz4JMtnyJJxbZmJ3jB57AUBmXZj6wCZeGV776SwzC",
-    "link": "5JvfVqXM9sfeKvJ1r2hCMpg9UqfQ9Yo8eEpFsiC5hTjrzsHmz4JMtnyJJxbZmJ3jB57AUBmXZj6wCZeGV776SwzC"
+    "sig": "5UNsJa2iKUmQg7fqaNrWkHWQWWfif5zcNY52Fdx4ME5m3GocfYBNEJ2ECqtnCDUsandTx9He7UY8U9oUU6tGp9Jm",
+    "link": "5UNsJa2iKUmQg7fqaNrWkHWQWWfif5zcNY52Fdx4ME5m3GocfYBNEJ2ECqtnCDUsandTx9He7UY8U9oUU6tGp9Jm"
   },
   {
-    "step": "initialize(depth=10)",
-    "sig": "tB5qXG78jEjSRSLESDDX9FSA25snucmJy7jd4DAfdta8vD67aqofmZNYjGXwVqZvF5mZtMhZ7c1Uqx8zB9eGoXX",
-    "link": "tB5qXG78jEjSRSLESDDX9FSA25snucmJy7jd4DAfdta8vD67aqofmZNYjGXwVqZvF5mZtMhZ7c1Uqx8zB9eGoXX",
-    "cu": 13640
+    "step": "initialize Ed25519Owner with a non-zero classical key",
+    "rejected": true,
+    "error": "InvalidClassicalKey"
+  },
+  {
+    "step": "initialize(depth=4, ed25519Owner)",
+    "sig": "63hraiuzLZZV3K84shQqYACfRWu6tDf3j5XaM9zJZntamQrcNjpbfeBMQJkpnT1dEZ9k53ELKyGARLSffwEyPA21",
+    "link": "63hraiuzLZZV3K84shQqYACfRWu6tDf3j5XaM9zJZntamQrcNjpbfeBMQJkpnT1dEZ9k53ELKyGARLSffwEyPA21",
+    "cu": 18602,
+    "vaultState": "9HYp7XnghSJGsiZ6LGGvTUh9Pvofd1eiXBYo4G7Z6iNL",
+    "owner": "Fi6ky34nsEfuV9y8J7W4abep12vK2xYkzW1YG46DJy2y",
+    "payer": "Cu58sQCHe3eKiYfn4sNSsXqSH1QdaH1yPtP2dPYVQBuu"
+  },
+  {
+    "step": "deposit 0.02 SOL (ed25519Owner vault)",
+    "sig": "5ZbUC6qSj9e5iWuWkxM1EPPH41ZWe12wfmPhoD56Mr4sMUjs3Gsp2CRNhjyUmRpwPPTKCNwqRT6oDSg93miU1WtQ",
+    "link": "5ZbUC6qSj9e5iWuWkxM1EPPH41ZWe12wfmPhoD56Mr4sMUjs3Gsp2CRNhjyUmRpwPPTKCNwqRT6oDSg93miU1WtQ",
+    "cu": 7449
+  },
+  {
+    "step": "ed25519Owner: client refuses to spend without the owner keypair (no tx sent)",
+    "rejected": true,
+    "error": "pass the vault owner keypair"
+  },
+  {
+    "step": "ed25519Owner: valid PQ, owner account omitted",
+    "rejected": true,
+    "error": "OwnerSignatureRequired"
+  },
+  {
+    "step": "ed25519Owner: valid PQ, owner account present but not signing",
+    "rejected": true,
+    "error": "AccountNotSigner"
+  },
+  {
+    "step": "ed25519Owner: valid PQ, attacker signs as owner",
+    "rejected": true,
+    "error": "OwnerSignatureRequired"
+  },
+  {
+    "step": "ed25519Owner: owner signs, bad PQ (signed for another recipient)",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "ed25519Owner: owner signs, forged PQ (random bytes)",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "ed25519Owner: unexpected secp256k1 signature",
+    "rejected": true,
+    "error": "UnexpectedClassicalSignature"
+  },
+  {
+    "step": "journal refuses a second message on leaf 0 (no tx sent)",
+    "rejected": true,
+    "error": "already signed a different message"
+  },
+  {
+    "step": "ed25519Owner spend#0 sig buffer tx 0",
+    "sig": "4AqKi8Xj5PHE4s29WZe6wYjmJcdXMzw3ydfQyxvrFrf3WDZ2raXSqv4kpyUhcaECnGDAcjcJ1rnAcJwSdYKJTWNF",
+    "link": "4AqKi8Xj5PHE4s29WZe6wYjmJcdXMzw3ydfQyxvrFrf3WDZ2raXSqv4kpyUhcaECnGDAcjcJ1rnAcJwSdYKJTWNF",
+    "cu": 3513
+  },
+  {
+    "step": "ed25519Owner spend#0 sig buffer tx 1",
+    "sig": "5bb5DJ1Xp7xaE1YmafXrdNGegXFuXLyid81gmNzptXoT3fZXhMQKCu8BnyzARs6J3GuzpsXSSkMwXFfG8zKhCJ2m",
+    "link": "5bb5DJ1Xp7xaE1YmafXrdNGegXFuXLyid81gmNzptXoT3fZXhMQKCu8BnyzARs6J3GuzpsXSSkMwXFfG8zKhCJ2m",
+    "cu": 7200
+  },
+  {
+    "step": "ed25519Owner spend#0 sig buffer tx 2",
+    "sig": "5eYKh6YwdY2Vk6mCuuJUdcR7FWyptVLe22rKYSd71uA1PfhHJR11HRnk562G38BtLhPHgbZkMnAibinxBoh4U2us",
+    "link": "5eYKh6YwdY2Vk6mCuuJUdcR7FWyptVLe22rKYSd71uA1PfhHJR11HRnk562G38BtLhPHgbZkMnAibinxBoh4U2us",
+    "cu": 3876
+  },
+  {
+    "step": "ed25519Owner spend#0 sig buffer tx 3",
+    "sig": "5ZB4XUcE4qFf8BVBvMdr2RiTGtigYgYv8d1o51tWnu2P2gVWYWGqYHs5CHU6zH3PH6Xv9NJA9Z56UMGcHpmqzPHZ",
+    "link": "5ZB4XUcE4qFf8BVBvMdr2RiTGtigYgYv8d1o51tWnu2P2gVWYWGqYHs5CHU6zH3PH6Xv9NJA9Z56UMGcHpmqzPHZ",
+    "cu": 3876
+  },
+  {
+    "step": "spend index 0 (ed25519Owner hybrid: owner co-signs, relayer pays)",
+    "sig": "2CksSF7eYMMrDWbCy6NZBVivr4Gyfw4tqEkXYHUx6ZfW5kL9nKDjmpahWXDd9Xhn6cE9nPbuU7uDXLWTpun7FAep",
+    "link": "2CksSF7eYMMrDWbCy6NZBVivr4Gyfw4tqEkXYHUx6ZfW5kL9nKDjmpahWXDd9Xhn6cE9nPbuU7uDXLWTpun7FAep",
+    "cu": 98798,
+    "mode": "buffer",
+    "sigBytes": 2274
+  },
+  {
+    "step": "ed25519Owner: replay index 0 (owner signs)",
+    "rejected": true,
+    "error": "InvalidSignatureIndex"
+  },
+  {
+    "step": "ed25519Owner close: valid PQ, owner not signing",
+    "rejected": true,
+    "error": "OwnerSignatureRequired"
+  },
+  {
+    "step": "ed25519Owner close: owner signs, bad PQ",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "ed25519Owner close sig buffer tx 0",
+    "sig": "63amro5Vtqnp3y3dyvVKaJcaXZ8XzvZhvB6woYzPaHDTVdeHBD7sXEvNeSD5MfX27XbvKLfPtTttVBooh7xfmJeT",
+    "link": "63amro5Vtqnp3y3dyvVKaJcaXZ8XzvZhvB6woYzPaHDTVdeHBD7sXEvNeSD5MfX27XbvKLfPtTttVBooh7xfmJeT",
+    "cu": 3513
+  },
+  {
+    "step": "ed25519Owner close sig buffer tx 1",
+    "sig": "5jrT9gcHgb5w9P29WJF27DqbQqaYtD8uJJw3Fwr6ywS5Spi4gCpHHvUnDUcFDXCLh7MiPQKVFfNQaFgW8pv2W8Js",
+    "link": "5jrT9gcHgb5w9P29WJF27DqbQqaYtD8uJJw3Fwr6ywS5Spi4gCpHHvUnDUcFDXCLh7MiPQKVFfNQaFgW8pv2W8Js",
+    "cu": 7200
+  },
+  {
+    "step": "ed25519Owner close sig buffer tx 2",
+    "sig": "QD9BDzmSjLJTHpyJpNNcLP541PLBLAAmjtuBsyzx2e6h5bqSrEexMgyTcLdbacBaWUBgjW2jGTRwDBrprMubgHb",
+    "link": "QD9BDzmSjLJTHpyJpNNcLP541PLBLAAmjtuBsyzx2e6h5bqSrEexMgyTcLdbacBaWUBgjW2jGTRwDBrprMubgHb",
+    "cu": 3876
+  },
+  {
+    "step": "ed25519Owner close sig buffer tx 3",
+    "sig": "58dMHoeiBcCLmp1Jj9qCZFsCWfzMzC1Brb4FzbJFVcmUbDfTimJG17vn8E4Uk1eyyQvCNGSMWBREqoCgYRbrhGkb",
+    "link": "58dMHoeiBcCLmp1Jj9qCZFsCWfzMzC1Brb4FzbJFVcmUbDfTimJG17vn8E4Uk1eyyQvCNGSMWBREqoCgYRbrhGkb",
+    "cu": 3876
+  },
+  {
+    "step": "close (ed25519Owner, index 1)",
+    "sig": "2e9i9iZTXHKm53tkvvr9eGwx374zfi6TLNcFBR5hNQRdacecq42C5kHon1yTVUTNDAesxcvqR5cSunWvejPKnYpQ",
+    "link": "2e9i9iZTXHKm53tkvvr9eGwx374zfi6TLNcFBR5hNQRdacecq42C5kHon1yTVUTNDAesxcvqR5cSunWvejPKnYpQ",
+    "cu": 110237,
+    "mode": "buffer"
+  },
+  {
+    "step": "sweep throwaway owner -> provider wallet",
+    "swept": 20194360,
+    "ownerBefore": 20199360,
+    "ownerLeft": 0,
+    "sig": "52yemhksmdyfeToohNVYYxmuK8pERrmZoKE9MF6L3s3sJMJCw7QNiRFKaDzq2D622uGmsse6DvqTU2trK6eQezns",
+    "link": "52yemhksmdyfeToohNVYYxmuK8pERrmZoKE9MF6L3s3sJMJCw7QNiRFKaDzq2D622uGmsse6DvqTU2trK6eQezns"
+  },
+  {
+    "step": "initialize(depth=10, secp256k1)",
+    "sig": "hLBNxPNqkRoD8H4gJR5rj8uGJdfvdFdiNx6ZgBaWhyfrrvB6sxz8SmuT1rBbgow9ChBSc4LwWhotZzUxRutWaxr",
+    "link": "hLBNxPNqkRoD8H4gJR5rj8uGJdfvdFdiNx6ZgBaWhyfrrvB6sxz8SmuT1rBbgow9ChBSc4LwWhotZzUxRutWaxr",
+    "cu": 12600
   },
   {
     "step": "deposit 0.01 SOL",
-    "sig": "MEmmzfKmkwzKBfW7dNnrEV6Vd79uvWQA8ufjdzjsQmD66ciS9K2Jn8oH39CkY97Wim772jGp3D7StFPBZ84dzyj",
-    "link": "MEmmzfKmkwzKBfW7dNnrEV6Vd79uvWQA8ufjdzjsQmD66ciS9K2Jn8oH39CkY97Wim772jGp3D7StFPBZ84dzyj",
-    "cu": 7367
+    "sig": "5HJzwCRtimQsQStNtMA2aC9itjtvKzbBw7gp9BV6Lgg91mxjpHNS8qEFkSiMfn2pcdxfHwdyYp36XBX5RNG8BD47",
+    "link": "5HJzwCRtimQsQStNtMA2aC9itjtvKzbBw7gp9BV6Lgg91mxjpHNS8qEFkSiMfn2pcdxfHwdyYp36XBX5RNG8BD47",
+    "cu": 7450
   },
   {
     "step": "sig buffer tx 0",
-    "sig": "3kNDyx5vLty9kDRT7GDVJrXqpiCfnETjKVa17iQHzdSLdiDaLv7SzNp1TFhMPE1aRPzVFcUwwrkH4omV6YBgXqf5",
-    "link": "3kNDyx5vLty9kDRT7GDVJrXqpiCfnETjKVa17iQHzdSLdiDaLv7SzNp1TFhMPE1aRPzVFcUwwrkH4omV6YBgXqf5",
-    "cu": 13120
+    "sig": "5asst961zNnbvHxUJ6Mk7HPyB2WBgQYiPngMc1sXEuDDqPzprqKhWYarXsTJ2b5t2NG5EfzqSaeVrbq9Zc7xWBmr",
+    "link": "5asst961zNnbvHxUJ6Mk7HPyB2WBgQYiPngMc1sXEuDDqPzprqKhWYarXsTJ2b5t2NG5EfzqSaeVrbq9Zc7xWBmr",
+    "cu": 11701
   },
   {
     "step": "sig buffer tx 1",
-    "sig": "4EyRzcuzC5QgKny2TbYP352zbaxbNzW9QeUKnL8HTt17v1cpYfa8ZKjUvZFeSULKLrTFkAv3xr4aFQeSUrGSWcDt",
-    "link": "4EyRzcuzC5QgKny2TbYP352zbaxbNzW9QeUKnL8HTt17v1cpYfa8ZKjUvZFeSULKLrTFkAv3xr4aFQeSUrGSWcDt",
+    "sig": "2w52Fc62bqy9vWc4divmoBFCAFmuVzdk67NtDjTBkUAps621rWtRsSqf9jRa69uPGorLtCAqYxn5c5MwqDHjMzB8",
+    "link": "2w52Fc62bqy9vWc4divmoBFCAFmuVzdk67NtDjTBkUAps621rWtRsSqf9jRa69uPGorLtCAqYxn5c5MwqDHjMzB8",
     "cu": 3877
   },
   {
     "step": "sig buffer tx 2",
-    "sig": "3UHh2NNaEhwtc5rCEq2MqyvNFr5G2ddx6JvHyWEa4wLmUtkwBxuGV3WhRYifFHhHsJFJWW2EajNVBiCXYD3gCkTx",
-    "link": "3UHh2NNaEhwtc5rCEq2MqyvNFr5G2ddx6JvHyWEa4wLmUtkwBxuGV3WhRYifFHhHsJFJWW2EajNVBiCXYD3gCkTx",
+    "sig": "3wysDUd3ug83vmWzrqxKxY1zFNdEep2JEtdTRhpM7hgBJRHqsCocSU8HVMjsUu23RSQVGnA4dgLsV2CfQqNGqJjN",
+    "link": "3wysDUd3ug83vmWzrqxKxY1zFNdEep2JEtdTRhpM7hgBJRHqsCocSU8HVMjsUu23RSQVGnA4dgLsV2CfQqNGqJjN",
     "cu": 3877
   },
   {
     "step": "spend_from_buffer index 0",
-    "sig": "3gxE58mDSNXQviE8HPBQoDBTBaYj6KE6YYxXEqJTWNQGko7PpRSKNXWKa6MryBHbHjL6hEkFYT16t436BWRW58iG",
-    "link": "3gxE58mDSNXQviE8HPBQoDBTBaYj6KE6YYxXEqJTWNQGko7PpRSKNXWKa6MryBHbHjL6hEkFYT16t436BWRW58iG",
-    "cu": 124486,
+    "sig": "4HNNyWsTXNCGqaG1gDKL1Uuz9V73hYLSyoPKitwiyyEEMq3ucYay5H6d7t3XgLbRYMvNGn7bpEUMXZiZsukwf98d",
+    "link": "4HNNyWsTXNCGqaG1gDKL1Uuz9V73hYLSyoPKitwiyyEEMq3ucYay5H6d7t3XgLbRYMvNGn7bpEUMXZiZsukwf98d",
+    "cu": 125289,
     "mode": "buffer",
     "inlineTxBytesWouldBe": null
   },
   {
     "step": "close sig buffer tx 0",
-    "sig": "5rjHCu9w6MYy4szT4PYe9mDkmJwJnba6CMCL8hxAgnfh1vR4LkCW33Bu7asj65JeyG1t3EEVBsTvAerL1nuXWKQd",
-    "link": "5rjHCu9w6MYy4szT4PYe9mDkmJwJnba6CMCL8hxAgnfh1vR4LkCW33Bu7asj65JeyG1t3EEVBsTvAerL1nuXWKQd",
-    "cu": 13120
+    "sig": "5chdjY8qGg6BZtJgGnNiq4TpB37m1S99eWq6c1SgnXpACRh9bFBD8kQzworFispaekHh3Vsyow7L8aaVudiw871Q",
+    "link": "5chdjY8qGg6BZtJgGnNiq4TpB37m1S99eWq6c1SgnXpACRh9bFBD8kQzworFispaekHh3Vsyow7L8aaVudiw871Q",
+    "cu": 11701
   },
   {
     "step": "close sig buffer tx 1",
-    "sig": "Y2i2v25ykDcmvjAHzrb9ez5XdeTcFB9yWvDpNnogucnY5y9t4VgCxHFAWPsZ4DXbgkSCe9fRreQNDoGttx7FE5R",
-    "link": "Y2i2v25ykDcmvjAHzrb9ez5XdeTcFB9yWvDpNnogucnY5y9t4VgCxHFAWPsZ4DXbgkSCe9fRreQNDoGttx7FE5R",
+    "sig": "1s4hcMPcr7mGeXsXPGiiCDZEp9XfuKSsesfC6UkhpJE914XTsUjvZEQJPwSbUqv1qmn7BraQ1pxvYPUDDVLJj4R",
+    "link": "1s4hcMPcr7mGeXsXPGiiCDZEp9XfuKSsesfC6UkhpJE914XTsUjvZEQJPwSbUqv1qmn7BraQ1pxvYPUDDVLJj4R",
     "cu": 3877
   },
   {
     "step": "close sig buffer tx 2",
-    "sig": "3AeRwnFuH9msWhEaQhsSNaDpHin8uWtMLsCmok8VPPt64E279k7g9xR1gGbnqLynxRueMWXMjbBHp5TFzkkw62CY",
-    "link": "3AeRwnFuH9msWhEaQhsSNaDpHin8uWtMLsCmok8VPPt64E279k7g9xR1gGbnqLynxRueMWXMjbBHp5TFzkkw62CY",
+    "sig": "2PvuapMreYucvdB7swG3HhPfrnkQV61jBp9YSP2FVS8k4UeRnD9v5wmfzcFP5NKfcrEJvbr9docWGphYNYNQPLzu",
+    "link": "2PvuapMreYucvdB7swG3HhPfrnkQV61jBp9YSP2FVS8k4UeRnD9v5wmfzcFP5NKfcrEJvbr9docWGphYNYNQPLzu",
     "cu": 3877
   },
   {
     "step": "close_from_buffer (depth=10)",
-    "sig": "2MDgcNXdwxrJV99TGqE6qPwCsmMGqnPcPRFjgD9QF4u4x3muVoc54FGyE1CNJ1gbr1GswC9DW1sMjrWQ9yR93ok2",
-    "link": "2MDgcNXdwxrJV99TGqE6qPwCsmMGqnPcPRFjgD9QF4u4x3muVoc54FGyE1CNJ1gbr1GswC9DW1sMjrWQ9yR93ok2",
-    "cu": 123654,
+    "sig": "L4wntTPSr12X8yHEvfqBDcu8Vd387FgbcE52VvnfK3f2YK65wtEezFzeZkXo5M3D83u3ZZs1pCm3oqBfmqFxaJH",
+    "link": "L4wntTPSr12X8yHEvfqBDcu8Vd387FgbcE52VvnfK3f2YK65wtEezFzeZkXo5M3D83u3ZZs1pCm3oqBfmqFxaJH",
+    "cu": 129343,
     "mode": "buffer"
   },
   {
     "step": "sweep throwaway owner -> provider wallet",
-    "swept": 48995000,
-    "ownerBefore": 49000000,
+    "swept": 51194360,
+    "ownerBefore": 51199360,
     "ownerLeft": 0,
-    "sig": "5CxEqHUF9XovF1ttDxCnMpSF4oXePQ4Uh6LjMzk5HwUkajwAU2GPfS8X1ELSXHbBLwqJRBXtpQvKGWER6HgSR28Y",
-    "link": "5CxEqHUF9XovF1ttDxCnMpSF4oXePQ4Uh6LjMzk5HwUkajwAU2GPfS8X1ELSXHbBLwqJRBXtpQvKGWER6HgSR28Y"
+    "sig": "2fJLoSX3QanyqudRa4LFrzfsVujuyYqsPyZH1iDsudKkSndxVbQ6X7jGtoHceWR45RCN4Hou61bbpbZ9T3DrYZab",
+    "link": "2fJLoSX3QanyqudRa4LFrzfsVujuyYqsPyZH1iDsudKkSndxVbQ6X7jGtoHceWR45RCN4Hou61bbpbZ9T3DrYZab"
   }
 ]

@@ -27,7 +27,7 @@ const m0 = buildSpendMessage(sim.domain, pdas.vaultStatePda, recipient, amt, 0);
 sim.spend({ vaultStatePda: pdas.vaultStatePda, destination: recipient, amount: amt, index: 0, signature: s0.signature, classicalSig: pq.signClassical(m0) });
 console.log("spent 0.25 SOL, recipient:", sol(sim.getBalance(recipient)));
 
-const restored = StatefulPqKeypair.fromSeed(pq.masterSeed, 4);
+const restored = StatefulPqKeypair.fromBackup(pq.backup()); // separate PQ + secp256k1 seeds
 restored.syncIndexFromChain(sim.fetchVaultState(pdas.vaultStatePda).currentIndex);
 console.log("recovered next index:", restored.nextIndex);
 

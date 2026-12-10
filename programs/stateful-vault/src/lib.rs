@@ -49,11 +49,22 @@ pub mod stateful_vault {
         public_seed: [u8; 32],
         depth: u8,
         max_sigs: u64,
+        classical_kind: ClassicalKind,
         classical_pubkey: [u8; classical::CLASSICAL_PUBKEY_LEN],
     ) -> Result<()> {
-        // Reject the obviously invalid all-zero key (a wrong key would lock the vault:
-        // spends need BOTH signatures). Clients must derive it from the seed.
-        require!(classical_pubkey != [0u8; classical::CLASSICAL_PUBKEY_LEN], VaultError::InvalidClassicalKey);
+        match classical_kind {
+            // Reject the obviously invalid all-zero key (a wrong key would lock the vault:
+            // spends need BOTH signatures). Clients must derive it from the classical seed.
+            ClassicalKind::Secp256k1 => require!(
+                classical_pubkey != [0u8; classical::CLASSICAL_PUBKEY_LEN],
+                VaultError::InvalidClassicalKey
+            ),
+            // The classical half is the owner's Ed25519 transaction signature; no extra key is stored.
+            ClassicalKind::Ed25519Owner => require!(
+                classical_pubkey == [0u8; classical::CLASSICAL_PUBKEY_LEN],
+                VaultError::InvalidClassicalKey
+            ),
+        }
         require!(
             depth >= 1 && depth <= <verifier::ActiveVerifier as PqVerifier>::MAX_DEPTH,
             VaultError::InvalidTreeDepth
@@ -69,6 +80,7 @@ pub mod stateful_vault {
         vault_state.public_seed = public_seed;
         vault_state.depth = depth;
         vault_state.classical_pubkey = classical_pubkey;
+        vault_state.classical_kind = classical_kind;
         vault_state.current_index = 0;
         vault_state.max_signatures = max_sigs;
         vault_state.bump = ctx.bumps.vault_state;
@@ -81,6 +93,7 @@ pub mod stateful_vault {
             public_key_root: root,
             public_seed,
             depth,
+            classical_kind,
             classical_pubkey,
             max_signatures: max_sigs,
         });
@@ -152,7 +165,7 @@ pub mod stateful_vault {
         amount: u64,
         index: u64,
         signature: Vec<u8>,
-        classical_sig: [u8; classical::CLASSICAL_SIG_LEN],
+        classical_sig: Option<[u8; classical::CLASSICAL_SIG_LEN]>,
     ) -> Result<()> {
         process_spend(
             &mut ctx.accounts.vault_state,
@@ -162,7 +175,8 @@ pub mod stateful_vault {
             amount,
             index,
             &signature,
-            &classical_sig,
+            classical_sig.as_ref(),
+            ctx.accounts.owner.as_ref(),
         )
     }
 
@@ -215,7 +229,7 @@ pub mod stateful_vault {
         ctx: Context<SpendFromBuffer>,
         amount: u64,
         index: u64,
-        classical_sig: [u8; classical::CLASSICAL_SIG_LEN],
+        classical_sig: Option<[u8; classical::CLASSICAL_SIG_LEN]>,
     ) -> Result<()> {
         let signature = core::mem::take(&mut ctx.accounts.sig_buffer.data);
         process_spend(
@@ -226,7 +240,8 @@ pub mod stateful_vault {
             amount,
             index,
             &signature,
-            &classical_sig,
+            classical_sig.as_ref(),
+            ctx.accounts.owner.as_ref(),
         )
     }
 
@@ -245,7 +260,7 @@ pub mod stateful_vault {
         ctx: Context<Close>,
         index: u64,
         signature: Vec<u8>,
-        classical_sig: [u8; classical::CLASSICAL_SIG_LEN],
+        classical_sig: Option<[u8; classical::CLASSICAL_SIG_LEN]>,
     ) -> Result<()> {
         process_close(
             &mut ctx.accounts.vault_state,
@@ -254,7 +269,8 @@ pub mod stateful_vault {
             &ctx.accounts.system_program,
             index,
             &signature,
-            &classical_sig,
+            classical_sig.as_ref(),
+            ctx.accounts.owner.as_ref(),
         )
     }
 
@@ -262,7 +278,7 @@ pub mod stateful_vault {
     pub fn close_from_buffer(
         ctx: Context<CloseFromBuffer>,
         index: u64,
-        classical_sig: [u8; classical::CLASSICAL_SIG_LEN],
+        classical_sig: Option<[u8; classical::CLASSICAL_SIG_LEN]>,
     ) -> Result<()> {
         let signature = core::mem::take(&mut ctx.accounts.sig_buffer.data);
         process_close(
@@ -272,7 +288,8 @@ pub mod stateful_vault {
             &ctx.accounts.system_program,
             index,
             &signature,
-            &classical_sig,
+            classical_sig.as_ref(),
+            ctx.accounts.owner.as_ref(),
         )
     }
 
@@ -289,7 +306,8 @@ fn process_spend<'info>(
     amount: u64,
     index: u64,
     signature: &[u8],
-    classical_sig: &[u8; classical::CLASSICAL_SIG_LEN],
+    classical_sig: Option<&[u8; classical::CLASSICAL_SIG_LEN]>,
+    owner: Option<&Signer<'info>>,
 ) -> Result<()> {
         require!(amount > 0, VaultError::InvalidAmount);
 
@@ -326,8 +344,9 @@ fn process_spend<'info>(
         //     version, program id, cluster (genesis hash), action, vault, destination,
         //     amount and index (see message.rs).
 
-        // 4a. Classical half of the hybrid: secp256k1 over the same message
-        classical::verify(&vault_state.classical_pubkey, &expected_message, classical_sig)?;
+        // 4a. Classical half of the hybrid (secp256k1 over the same message, or the
+        //     owner's Ed25519 transaction signature), see classical.rs
+        classical::authorize(vault_state, owner, &expected_message, classical_sig)?;
 
         // 4b. Verify the post-quantum stateful signature (pluggable module)
         //     Kuantum sonrasi durumlu imzayi dogrula (degistirilebilir modul)
@@ -401,7 +420,8 @@ fn process_close<'info>(
     system_program: &Program<'info, System>,
     index: u64,
     signature: &[u8],
-    classical_sig: &[u8; classical::CLASSICAL_SIG_LEN],
+    classical_sig: Option<&[u8; classical::CLASSICAL_SIG_LEN]>,
+    owner: Option<&Signer<'info>>,
 ) -> Result<()> {
     require!(
         vault_state.current_index < vault_state.max_signatures,
@@ -410,7 +430,7 @@ fn process_close<'info>(
     require!(index == vault_state.current_index, VaultError::InvalidSignatureIndex);
 
     let message = message::build_close_message(&vault_state.key(), &destination.key(), index);
-    classical::verify(&vault_state.classical_pubkey, &message, classical_sig)?;
+    classical::authorize(vault_state, owner, &message, classical_sig)?;
     verifier::verify_pq_signature(
         verifier::PqPublicKey { root: &vault_state.public_key_root, seed: &vault_state.public_seed, depth: vault_state.depth },
         index,
@@ -459,6 +479,15 @@ fn process_close<'info>(
 /// Accounts / Hesap Yapilari
 /// ============================================================================
 
+/// Classical half of the hybrid authorization, chosen per vault at `initialize`.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
+pub enum ClassicalKind {
+    /// 65-byte secp256k1 ECDSA signature over the canonical message (~25k CU, mirrors the Bitcoin demo).
+    Secp256k1,
+    /// The vault owner's Ed25519 key must sign the transaction (no extra bytes, no extra CU).
+    Ed25519Owner,
+}
+
 #[account]
 #[derive(InitSpace)]
 pub struct VaultState {
@@ -481,6 +510,10 @@ pub struct VaultState {
     /// Every spend/close needs a valid secp256k1 signature from it AND a valid PQ signature.
     /// NOTE: added in layout v3 (earlier devnet vaults are incompatible).
     pub classical_pubkey: [u8; 64],
+    /// Which classical scheme forms the second half of the hybrid (layout v4).
+    /// Secp256k1: 65-byte signature over the canonical message checked against `classical_pubkey`.
+    /// Ed25519Owner: `owner` must sign the spend/close transaction (`classical_pubkey` is all zero).
+    pub classical_kind: ClassicalKind,
     /// PDA bump for VaultState / VaultState PDA bump degeri
     pub bump: u8,
     /// PDA bump for SOL Vault / SOL tutan Vault PDA bump degeri
@@ -489,12 +522,17 @@ pub struct VaultState {
 
 #[derive(Accounts)]
 pub struct Initialize<'info> {
+    /// Pays rent and fees (may differ from the owner).
     #[account(mut)]
+    pub payer: Signer<'info>,
+
+    /// Vault owner (PDA seed). Must sign so nobody can squat another owner's vault PDA.
+    /// In Ed25519Owner mode this key is the classical half of every spend/close.
     pub owner: Signer<'info>,
 
     #[account(
         init,
-        payer = owner,
+        payer = payer,
         space = 8 + VaultState::INIT_SPACE,
         seeds = [VAULT_STATE_SEED, owner.key().as_ref()],
         bump
@@ -564,6 +602,10 @@ pub struct Spend<'info> {
         constraint = destination.key() != vault_state.key() @ VaultError::InvalidDestination
     )]
     pub destination: UncheckedAccount<'info>,
+
+    /// Vault owner. Required signer when `classical_kind == Ed25519Owner`; omit otherwise.
+    #[account(constraint = owner.key() == vault_state.owner @ VaultError::OwnerSignatureRequired)]
+    pub owner: Option<Signer<'info>>,
 
     pub system_program: Program<'info, System>,
 }
@@ -654,6 +696,10 @@ pub struct SpendFromBuffer<'info> {
     )]
     pub sig_buffer: Box<Account<'info, SigBuffer>>,
 
+    /// Vault owner. Required signer when `classical_kind == Ed25519Owner`; omit otherwise.
+    #[account(constraint = owner.key() == vault_state.owner @ VaultError::OwnerSignatureRequired)]
+    pub owner: Option<Signer<'info>>,
+
     pub system_program: Program<'info, System>,
 }
 
@@ -685,6 +731,10 @@ pub struct Close<'info> {
         constraint = destination.key() != vault_state.key() @ VaultError::InvalidDestination
     )]
     pub destination: UncheckedAccount<'info>,
+
+    /// Vault owner. Required signer when `classical_kind == Ed25519Owner`; omit otherwise.
+    #[account(constraint = owner.key() == vault_state.owner @ VaultError::OwnerSignatureRequired)]
+    pub owner: Option<Signer<'info>>,
 
     pub system_program: Program<'info, System>,
 }
@@ -725,6 +775,10 @@ pub struct CloseFromBuffer<'info> {
     )]
     pub sig_buffer: Box<Account<'info, SigBuffer>>,
 
+    /// Vault owner. Required signer when `classical_kind == Ed25519Owner`; omit otherwise.
+    #[account(constraint = owner.key() == vault_state.owner @ VaultError::OwnerSignatureRequired)]
+    pub owner: Option<Signer<'info>>,
+
     pub system_program: Program<'info, System>,
 }
 
@@ -740,6 +794,7 @@ pub struct VaultInitialized {
     pub public_key_root: [u8; 32],
     pub public_seed: [u8; 32],
     pub depth: u8,
+    pub classical_kind: ClassicalKind,
     pub classical_pubkey: [u8; 64],
     pub max_signatures: u64,
 }
@@ -825,6 +880,12 @@ pub enum VaultError {
     #[msg("Classical (secp256k1) signature is invalid for this message / Klasik (secp256k1) imza gecersiz")]
     InvalidClassicalSignature,
 
-    #[msg("Classical public key must be a non-zero 64-byte uncompressed secp256k1 key / Klasik acik anahtar gecersiz")]
+    #[msg("Classical public key must be a non-zero 64-byte secp256k1 key (Secp256k1) or all zero (Ed25519Owner) / Klasik acik anahtar gecersiz")]
     InvalidClassicalKey,
+
+    #[msg("Ed25519Owner vault: the vault owner must sign this transaction / Kasa sahibi bu islemi imzalamali")]
+    OwnerSignatureRequired,
+
+    #[msg("Ed25519Owner vault: no secp256k1 signature expected / Bu kasa secp256k1 imzasi beklemiyor")]
+    UnexpectedClassicalSignature,
 }

@@ -24,5 +24,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "../target/types/**/*.ts", "../tests/stateful-vault.spec.ts"]
+  "include": ["src/**/*.ts", "../target/types/**/*.ts", "tests/**/*.ts"]
 }

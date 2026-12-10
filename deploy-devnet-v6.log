@@ -1,0 +1,20 @@
+Warning: 'anchor deploy' is deprecated. Use 'anchor program deploy' instead.
+Deploying cluster: https://api.devnet.solana.com
+Upgrade authority: /home/box/.config/solana/id.json
+Deploying program "stateful_vault"...
+Program path: /home/box/pq-vault/target/deploy/stateful_vault.so...
+Program already exists, upgrading...
+Auto-extending program data by 10240 bytes (228904 → 239144) before upgrade…
+Sending upgrade transaction...
+Signature: 5rxKByKT8p6gKSLYzVnTPrzXQTDTRu47CbxHX3EoHBwvX841ZfNhwgJo5A7f6yyFS4GC15dTpvczdiPhsEC4xydY
+Program ID: GaKVZ4SNZTMFq9VZoucn925aHCe6mVrT4PQjHK1AoP1b
+
+Writing metadata account...
+ ├─ metadata: Dxj3absbawAMFK9CMamcu6ThunQTFvh6jgQKzjMyckwD
+ ├─ program: GaKVZ4SNZTMFq9VZoucn925aHCe6mVrT4PQjHK1AoP1b
+ └─ seed: idl
+
+[Success] Operation executed successfully
+IDL initialized.
+✓ Idl metadata created/updated
+Deploy success

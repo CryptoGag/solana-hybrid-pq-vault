@@ -15,8 +15,10 @@ export { Keypair, LAMPORTS_PER_SOL, PublicKey };
  * Pure TypeScript simulator of programs/stateful-vault (kept in line with lib.rs)
  * programs/stateful-vault'un saf TypeScript simulatoru (lib.rs ile birebir)
  * ============================================================================
- * Hybrid: every spend/close needs a valid PQ signature AND a valid secp256k1 signature
- * over the same canonical message (classical.ts), checked classical-first like the program.
+ * Hybrid: every spend/close needs a valid PQ signature AND the vault's classical half,
+ * checked classical-first like the program: either a secp256k1 signature over the same
+ * canonical message (classicalKind "secp256k1", classical.ts) or the vault owner among the
+ * transaction signers (classicalKind "ed25519Owner"; pass `signers`).
  * Mirrors: PDAs, initialize(root, public_seed, max_sigs >= 2), deposit (rent
  * check), spend(amount, index, signature) with the message rebuilt from the
  * domain (program id + cluster tag + action), last leaf reserved for close,
@@ -38,6 +40,7 @@ export interface SimulatedVaultState {
   publicSeed: Buffer;
   depth: number;
   classicalPublicKey: Buffer;
+  classicalKind: "secp256k1" | "ed25519Owner";
   currentIndex: bigint;
   maxSignatures: bigint;
   bump: number;
@@ -94,11 +97,15 @@ export class StatefulVaultSimulator {
     return { ...s, publicKeyRoot: Buffer.from(s.publicKeyRoot), publicSeed: Buffer.from(s.publicSeed) };
   }
 
-  public initialize(p: { owner: PublicKey; root: Uint8Array; publicSeed: Uint8Array; depth: number; maxSigs: bigint | number; classicalPublicKey: Uint8Array }): DerivedVaultPdas {
+  public initialize(p: { owner: PublicKey; root: Uint8Array; publicSeed: Uint8Array; depth: number; maxSigs: bigint | number; classicalPublicKey?: Uint8Array; classicalKind?: "secp256k1" | "ed25519Owner" }): DerivedVaultPdas {
     const max = BigInt(p.maxSigs);
+    const kind = p.classicalKind ?? "secp256k1";
+    const ck = p.classicalPublicKey ?? new Uint8Array(64);
     if (!Number.isInteger(p.depth) || p.depth < 1 || p.depth > 14) throw new VaultSimulationError("InvalidTreeDepth", "depth must be 1..=14");
     if (max < 2n) throw new VaultSimulationError("InvalidMaxSignatures", "max_signatures must be >= 2 (last leaf reserved for close)");
-    if (p.classicalPublicKey.length !== 64 || p.classicalPublicKey.every((b) => b === 0)) throw new VaultSimulationError("InvalidClassicalKey", "classical public key must be 64 non-zero bytes");
+    if (ck.length !== 64) throw new VaultSimulationError("InvalidClassicalKey", "classical public key must be 64 bytes");
+    if (kind === "secp256k1" && ck.every((b) => b === 0)) throw new VaultSimulationError("InvalidClassicalKey", "secp256k1 key must be non-zero");
+    if (kind === "ed25519Owner" && !ck.every((b) => b === 0)) throw new VaultSimulationError("InvalidClassicalKey", "Ed25519Owner vaults store an all-zero classical key");
     if (max > 1n << BigInt(p.depth)) throw new VaultSimulationError("MaxSignaturesExceedsTree", "max_signatures must be <= 2^depth");
     if (p.root.length !== 32 || p.publicSeed.length !== 32) throw new VaultSimulationError("InvalidRoot", "root and public_seed must be 32 bytes");
     const pdas = deriveVaultPdas(p.owner, this.programId);
@@ -109,7 +116,8 @@ export class StatefulVaultSimulator {
       publicKeyRoot: Buffer.from(p.root),
       publicSeed: Buffer.from(p.publicSeed),
       depth: p.depth,
-      classicalPublicKey: Buffer.from(p.classicalPublicKey),
+      classicalPublicKey: Buffer.from(ck),
+      classicalKind: kind,
       currentIndex: 0n,
       maxSignatures: max,
       bump: pdas.vaultStateBump,
@@ -132,16 +140,21 @@ export class StatefulVaultSimulator {
     return after;
   }
 
-  private authorize(state: SimulatedVaultState, vaultStatePda: PublicKey, destination: PublicKey, index: bigint, message: Buffer, signature: Uint8Array, classicalSig: Uint8Array) {
+  private authorize(state: SimulatedVaultState, vaultStatePda: PublicKey, destination: PublicKey, index: bigint, message: Buffer, signature: Uint8Array, classicalSig: Uint8Array | null | undefined, signers: PublicKey[] = []) {
     const vault = deriveVaultPdas(state.owner, this.programId).vaultPda;
     if (destination.equals(vault) || destination.equals(vaultStatePda)) {
       throw new VaultSimulationError("InvalidDestination", "Destination must not be the vault or vault_state account");
     }
     if (state.currentIndex >= state.maxSignatures) throw new VaultSimulationError("SignaturesExhausted", "All PQ signatures exhausted");
     if (index !== state.currentIndex) throw new VaultSimulationError("InvalidSignatureIndex", `Expected index ${state.currentIndex}, got ${index}`);
-    // Hybrid: BOTH signatures must verify over the same canonical message.
-    if (!verifyClassical(state.classicalPublicKey, message, classicalSig)) {
-      throw new VaultSimulationError("InvalidClassicalSignature", "secp256k1 signature invalid for this message");
+    // Hybrid: classical half first (as in classical.rs), then PQ.
+    if (state.classicalKind === "secp256k1") {
+      if (!classicalSig || !verifyClassical(state.classicalPublicKey, message, classicalSig)) {
+        throw new VaultSimulationError("InvalidClassicalSignature", "secp256k1 signature invalid for this message");
+      }
+    } else {
+      if (classicalSig) throw new VaultSimulationError("UnexpectedClassicalSignature", "Ed25519Owner vault: no secp256k1 signature expected");
+      if (!signers.some((k) => k.equals(state.owner))) throw new VaultSimulationError("OwnerSignatureRequired", "Ed25519Owner vault: the owner must sign");
     }
     const v = verifyPqSignature({ root: state.publicKeyRoot, seed: state.publicSeed, depth: state.depth }, index, message, signature);
     if (!v.valid) {
@@ -151,7 +164,7 @@ export class StatefulVaultSimulator {
   }
 
   /** Mirrors `spend(amount, index, signature)` / `spend_from_buffer`. */
-  public spend(p: { vaultStatePda: PublicKey; destination: PublicKey; amount: bigint | number; index: bigint | number; signature: Uint8Array; classicalSig: Uint8Array }) {
+  public spend(p: { vaultStatePda: PublicKey; destination: PublicKey; amount: bigint | number; index: bigint | number; signature: Uint8Array; classicalSig?: Uint8Array | null; signers?: PublicKey[] }) {
     const amount = BigInt(p.amount);
     const index = BigInt(p.index);
     if (amount <= 0n) throw new VaultSimulationError("InvalidAmount", "Transfer amount must be > 0");
@@ -164,7 +177,7 @@ export class StatefulVaultSimulator {
     if (state.currentIndex >= state.maxSignatures) throw new VaultSimulationError("SignaturesExhausted", "All PQ signatures exhausted");
     if (index + 1n >= state.maxSignatures) throw new VaultSimulationError("LastIndexReservedForClose", "The last index is reserved for close");
     const message = buildSpendMessage(this.domain, p.vaultStatePda, p.destination, amount, index);
-    const vault = this.authorize(state, p.vaultStatePda, p.destination, index, message, p.signature, p.classicalSig);
+    const vault = this.authorize(state, p.vaultStatePda, p.destination, index, message, p.signature, p.classicalSig, p.signers);
 
     const bal = this.getBalance(vault);
     if (bal < amount) throw new VaultSimulationError("InsufficientVaultFunds", `Vault balance ${bal} < requested ${amount}`);
@@ -180,12 +193,12 @@ export class StatefulVaultSimulator {
   }
 
   /** Mirrors the PQ-authorized `close(index, signature)` / `close_from_buffer`. */
-  public close(p: { vaultStatePda: PublicKey; destination: PublicKey; index: bigint | number; signature: Uint8Array; classicalSig: Uint8Array }): bigint {
+  public close(p: { vaultStatePda: PublicKey; destination: PublicKey; index: bigint | number; signature: Uint8Array; classicalSig?: Uint8Array | null; signers?: PublicKey[] }): bigint {
     const index = BigInt(p.index);
     const state = this.vaultStates.get(p.vaultStatePda.toBase58());
     if (!state) throw new VaultSimulationError("AccountNotInitialized", "VaultState not found");
     const message = buildCloseMessage(this.domain, p.vaultStatePda, p.destination, index);
-    const vault = this.authorize(state, p.vaultStatePda, p.destination, index, message, p.signature, p.classicalSig);
+    const vault = this.authorize(state, p.vaultStatePda, p.destination, index, message, p.signature, p.classicalSig, p.signers);
     const remaining = this.getBalance(vault);
     if (remaining > 0n && this.getBalance(p.destination) + remaining < this.rentExemptMin) {
       throw new VaultSimulationError("DestinationBelowRentExempt", "Destination would not be rent-exempt");
