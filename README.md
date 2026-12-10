@@ -18,6 +18,11 @@ Both halves must be valid. If a quantum computer breaks the classical scheme, th
 - **Devnet program ID:** [`GaKVZ4SNZTMFq9VZoucn925aHCe6mVrT4PQjHK1AoP1b`](https://explorer.solana.com/address/GaKVZ4SNZTMFq9VZoucn925aHCe6mVrT4PQjHK1AoP1b?cluster=devnet)
 - Anchor 1.2.2, Agave/Solana CLI 4.1.2, TypeScript client (`@anchor-lang/core`, `@noble/curves`)
 - License: MIT (see `LICENSE`)
+- **Devnet deployment is immutable (upgrade authority removed)**, tx: [56WQ2MeeRfiCKv65fh8mPRGJ83Lg7uUGAKdESjRZRAq2s24X6LGKTG3tFAyfJdq5rztYue9oKbu7ZV93KsDBciYe](https://explorer.solana.com/tx/56WQ2MeeRfiCKv65fh8mPRGJ83Lg7uUGAKdESjRZRAq2s24X6LGKTG3tFAyfJdq5rztYue9oKbu7ZV93KsDBciYe?cluster=devnet). Verify:
+
+  ```bash
+  solana program show GaKVZ4SNZTMFq9VZoucn925aHCe6mVrT4PQjHK1AoP1b -u devnet   # Authority: none
+  ```
 
 ## Design
 
@@ -166,7 +171,7 @@ The program keypair (`target/deploy/*-keypair.json`) and wallet keypairs are **n
 
 Read this before drawing conclusions from the demo. This is a working prototype of the hybrid idea on Solana, **not** a quantum-safe wallet.
 
-- **Program upgrade authority.** An upgradeable program can be replaced by whoever holds the upgrade authority (an ordinary Ed25519 key), which could drain every vault regardless of PQ signatures. At the time of this commit the Devnet deployment is still upgradeable; it is made immutable in the next step (see below).
+- **Program upgrade authority.** An upgradeable program can be replaced by whoever holds the upgrade authority (an ordinary Ed25519 key), which could drain every vault regardless of PQ signatures. **The Devnet deployment is immutable (upgrade authority removed)**, so nobody, including the author, can change or replace it: [tx](https://explorer.solana.com/tx/56WQ2MeeRfiCKv65fh8mPRGJ83Lg7uUGAKdESjRZRAq2s24X6LGKTG3tFAyfJdq5rztYue9oKbu7ZV93KsDBciYe?cluster=devnet). A fork you deploy yourself is upgradeable until you run `solana program set-upgrade-authority <PROGRAM_ID> --final`.
 - **Solana itself still relies on Ed25519.** Consensus, fees, the fee payer, and every other account use Ed25519. If Ed25519 falls, the chain has bigger problems; the vault only protects the SOL held **in it** against someone deriving or forging the classical key.
 - **One-time signatures are dangerous if reused.** Each WOTS+ leaf may sign exactly one message. Signing two different messages with the same leaf (restoring an old backup and signing again, two devices signing in parallel, re-signing after a dropped tx with a different amount) leaks key material and allows forgeries for that leaf. The chain never accepts a leaf twice and the client guard refuses non-current indices and conflicting messages it has journaled, but a second device with its own journal is invisible to both. Use one signer per vault; after a restore, wait until any in-flight transaction has expired and read `current_index` from chain before signing.
 - **Capacity.** A depth-14 tree has 16,384 leaves; the last is reserved for `close`, so at most **16,383 spends**. Then the vault must be closed and a new one created.
