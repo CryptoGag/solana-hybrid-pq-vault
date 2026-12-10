@@ -1,0 +1,256 @@
+[
+  {
+    "step": "initialize max_signatures > 2^depth (17 > 16)",
+    "rejected": true,
+    "error": "MaxSignaturesExceedsTree"
+  },
+  {
+    "step": "initialize max_signatures < 2",
+    "rejected": true,
+    "error": "InvalidMaxSignatures"
+  },
+  {
+    "step": "initialize(depth=4)",
+    "sig": "2E5H44Jz26CUnmGqg6uBKNPsSsQtcFECGrL3CX4GL6tG2sqsavU1RqGgxMiPFBGnUnRA8vGvP3U8cSAFMfYszPqo",
+    "link": "2E5H44Jz26CUnmGqg6uBKNPsSsQtcFECGrL3CX4GL6tG2sqsavU1RqGgxMiPFBGnUnRA8vGvP3U8cSAFMfYszPqo",
+    "cu": 12140,
+    "vaultState": "HKFrs1yLpbT5hzejy85uYxBswB9gRVvf52EpEWo6AkaM",
+    "vault": "HHBqojK3C2DCopcdBfsSTAYgEHWFTW9QsavhniVpWWc1"
+  },
+  {
+    "step": "deposit below rent-exempt minimum",
+    "rejected": true,
+    "error": "VaultBelowRentExempt"
+  },
+  {
+    "step": "deposit 0.02 SOL",
+    "sig": "4YyDiQpqC59U1gGHKDrgmewXCDwfzr4otK2MtzmjA56BFpJd7ebKXrgue4d16ZWXzqVR9bT4f7VsZ6Ynn2kxKnpo",
+    "link": "4YyDiQpqC59U1gGHKDrgmewXCDwfzr4otK2MtzmjA56BFpJd7ebKXrgue4d16ZWXzqVR9bT4f7VsZ6Ynn2kxKnpo",
+    "cu": 7367
+  },
+  {
+    "step": "spend#0 sig buffer tx 0",
+    "sig": "5RdNC6QLLLZKxmWE5acWEfWd68o7BCASgpNfn7nQwcYusf1kunFht8tQfhQeqDERjtN73HVTUvARxKLurxoh5JRL",
+    "link": "5RdNC6QLLLZKxmWE5acWEfWd68o7BCASgpNfn7nQwcYusf1kunFht8tQfhQeqDERjtN73HVTUvARxKLurxoh5JRL",
+    "cu": 8620
+  },
+  {
+    "step": "spend#0 sig buffer tx 1",
+    "sig": "2fNuHby7EDxgBqf99un8yk5LTetrQK6NvN7PDNoJ8AZchZiBfkyhT8jhMnAKrpByLZVgqEdQzUq3u9vUTxnZ1M2W",
+    "link": "2fNuHby7EDxgBqf99un8yk5LTetrQK6NvN7PDNoJ8AZchZiBfkyhT8jhMnAKrpByLZVgqEdQzUq3u9vUTxnZ1M2W",
+    "cu": 3877
+  },
+  {
+    "step": "spend#0 sig buffer tx 2",
+    "sig": "3oFaCo4WCKSg8ZiBoLvicVbHUBbRnZAjnwNhW8BjtVmVmCBRygwQW81H88sStdRJGmkFj44EMXVZdYhJQhimFXyG",
+    "link": "3oFaCo4WCKSg8ZiBoLvicVbHUBbRnZAjnwNhW8BjtVmVmCBRygwQW81H88sStdRJGmkFj44EMXVZdYhJQhimFXyG",
+    "cu": 3877
+  },
+  {
+    "step": "spend index 0",
+    "sig": "agK9hq2wCRATembzUeooS5gJ81r938E1acg58gVjauV7jDHND7Mx6BkUkAtQPp8mVqVDGwr41dfhRUG5n6MfGLE",
+    "link": "agK9hq2wCRATembzUeooS5gJ81r938E1acg58gVjauV7jDHND7Mx6BkUkAtQPp8mVqVDGwr41dfhRUG5n6MfGLE",
+    "cu": 125737,
+    "mode": "buffer",
+    "sigBytes": 2274,
+    "inlineTxBytesWouldBe": null
+  },
+  {
+    "step": "replay index 0",
+    "rejected": true,
+    "error": "0x1773"
+  },
+  {
+    "step": "recover current_index",
+    "currentIndex": 1,
+    "maxSignatures": 16
+  },
+  {
+    "step": "spend index 1 (recovered keypair)",
+    "sig": "4xPbLSwi68FUnXWDWpeEm2XdrG4G1LhhmmMu98ahkLCZ8QdMfDmiE1ng22NymWBGqTRKQDvPcUGT43Tj3P1zxrxC",
+    "link": "4xPbLSwi68FUnXWDWpeEm2XdrG4G1LhhmmMu98ahkLCZ8QdMfDmiE1ng22NymWBGqTRKQDvPcUGT43Tj3P1zxrxC",
+    "cu": 120833,
+    "mode": "buffer",
+    "bufferTxs": 4
+  },
+  {
+    "step": "spend leaving dust (0 < remaining < rent min)",
+    "rejected": true,
+    "error": "VaultBelowRentExempt"
+  },
+  {
+    "step": "spend to fresh account below its rent minimum",
+    "rejected": true,
+    "error": "DestinationBelowRentExempt"
+  },
+  {
+    "step": "auth path one node short (open_sig_buffer length check)",
+    "rejected": true,
+    "error": "InvalidSignatureFormat"
+  },
+  {
+    "step": "header depth != stored depth (verifier)",
+    "rejected": true,
+    "error": "InvalidSignatureFormat"
+  },
+  {
+    "step": "valid PQ + bad classical (signature from another secp256k1 key)",
+    "rejected": true,
+    "error": "InvalidClassicalSignature"
+  },
+  {
+    "step": "valid PQ + classical signature over a different message",
+    "rejected": true,
+    "error": "InvalidClassicalSignature"
+  },
+  {
+    "step": "valid classical + bad PQ (PQ signature over a different message)",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "skip ahead index 5",
+    "rejected": true,
+    "error": "InvalidSignatureIndex"
+  },
+  {
+    "step": "destination substitution (both sigs were made for another recipient)",
+    "rejected": true,
+    "error": "InvalidClassicalSignature"
+  },
+  {
+    "step": "destination substitution (attacker has a valid classical sig but only the stolen PQ sig)",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "cross-cluster signature (mainnet tag)",
+    "rejected": true,
+    "error": "InvalidClassicalSignature"
+  },
+  {
+    "step": "cross-program signature (other program id)",
+    "rejected": true,
+    "error": "InvalidClassicalSignature"
+  },
+  {
+    "step": "Ed25519-only close (owner signer, no valid PQ or classical sig)",
+    "rejected": true,
+    "error": "InvalidClassicalSignature"
+  },
+  {
+    "step": "close: valid classical sig + forged PQ sig",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "close sig buffer tx 0",
+    "sig": "5XyVqabhxWB3nbcZkNn6Wn2nLrE6z3nrVBHxMED3SUA2yg7rxcDBsNUDP9SaJ3zSqBA19iEqcMLosfwEf22bW9VA",
+    "link": "5XyVqabhxWB3nbcZkNn6Wn2nLrE6z3nrVBHxMED3SUA2yg7rxcDBsNUDP9SaJ3zSqBA19iEqcMLosfwEf22bW9VA",
+    "cu": 3513
+  },
+  {
+    "step": "close sig buffer tx 1",
+    "sig": "dgHUvorBH1kPKpdeSNug8CnAoRrtqcq2DpFnKrAhpGzLbTQhsxuzc6KmZnVBJKN3vnffdBfLmWVVaKJFUqT4hCE",
+    "link": "dgHUvorBH1kPKpdeSNug8CnAoRrtqcq2DpFnKrAhpGzLbTQhsxuzc6KmZnVBJKN3vnffdBfLmWVVaKJFUqT4hCE",
+    "cu": 8620
+  },
+  {
+    "step": "close sig buffer tx 2",
+    "sig": "6Yf4SdoKR2Zfwf2ppWgKEpZLe3rwR4xqPRHevoaoFVnAQdXt4w6fg3a5jCBarqSJzpTW5J68NCSfwP7HQdFoZFA",
+    "link": "6Yf4SdoKR2Zfwf2ppWgKEpZLe3rwR4xqPRHevoaoFVnAQdXt4w6fg3a5jCBarqSJzpTW5J68NCSfwP7HQdFoZFA",
+    "cu": 3877
+  },
+  {
+    "step": "close sig buffer tx 3",
+    "sig": "28t2eBMShLQHMtHeHoCJAggvNtvFVTj8qxC5W36D9q2RADpZxGgqSoxKgr6L1n2zfLgxkpmPXw1DPWoZvXsibEEa",
+    "link": "28t2eBMShLQHMtHeHoCJAggvNtvFVTj8qxC5W36D9q2RADpZxGgqSoxKgr6L1n2zfLgxkpmPXw1DPWoZvXsibEEa",
+    "cu": 3877
+  },
+  {
+    "step": "close with PQ signature (index 2)",
+    "sig": "3WzMakE74tRxpZSVCKq9uXB1YeAiPg9Eood3skJsxoTFe8sNDdo5yNYjfazdfDzzRkgVKqf5FSRFoFWBgsyU4ttg",
+    "link": "3WzMakE74tRxpZSVCKq9uXB1YeAiPg9Eood3skJsxoTFe8sNDdo5yNYjfazdfDzzRkgVKqf5FSRFoFWBgsyU4ttg",
+    "cu": 122457,
+    "mode": "buffer"
+  },
+  {
+    "step": "sweep throwaway owner -> provider wallet",
+    "swept": 45995000,
+    "ownerBefore": 46000000,
+    "ownerLeft": 0,
+    "sig": "5JvfVqXM9sfeKvJ1r2hCMpg9UqfQ9Yo8eEpFsiC5hTjrzsHmz4JMtnyJJxbZmJ3jB57AUBmXZj6wCZeGV776SwzC",
+    "link": "5JvfVqXM9sfeKvJ1r2hCMpg9UqfQ9Yo8eEpFsiC5hTjrzsHmz4JMtnyJJxbZmJ3jB57AUBmXZj6wCZeGV776SwzC"
+  },
+  {
+    "step": "initialize(depth=10)",
+    "sig": "tB5qXG78jEjSRSLESDDX9FSA25snucmJy7jd4DAfdta8vD67aqofmZNYjGXwVqZvF5mZtMhZ7c1Uqx8zB9eGoXX",
+    "link": "tB5qXG78jEjSRSLESDDX9FSA25snucmJy7jd4DAfdta8vD67aqofmZNYjGXwVqZvF5mZtMhZ7c1Uqx8zB9eGoXX",
+    "cu": 13640
+  },
+  {
+    "step": "deposit 0.01 SOL",
+    "sig": "MEmmzfKmkwzKBfW7dNnrEV6Vd79uvWQA8ufjdzjsQmD66ciS9K2Jn8oH39CkY97Wim772jGp3D7StFPBZ84dzyj",
+    "link": "MEmmzfKmkwzKBfW7dNnrEV6Vd79uvWQA8ufjdzjsQmD66ciS9K2Jn8oH39CkY97Wim772jGp3D7StFPBZ84dzyj",
+    "cu": 7367
+  },
+  {
+    "step": "sig buffer tx 0",
+    "sig": "3kNDyx5vLty9kDRT7GDVJrXqpiCfnETjKVa17iQHzdSLdiDaLv7SzNp1TFhMPE1aRPzVFcUwwrkH4omV6YBgXqf5",
+    "link": "3kNDyx5vLty9kDRT7GDVJrXqpiCfnETjKVa17iQHzdSLdiDaLv7SzNp1TFhMPE1aRPzVFcUwwrkH4omV6YBgXqf5",
+    "cu": 13120
+  },
+  {
+    "step": "sig buffer tx 1",
+    "sig": "4EyRzcuzC5QgKny2TbYP352zbaxbNzW9QeUKnL8HTt17v1cpYfa8ZKjUvZFeSULKLrTFkAv3xr4aFQeSUrGSWcDt",
+    "link": "4EyRzcuzC5QgKny2TbYP352zbaxbNzW9QeUKnL8HTt17v1cpYfa8ZKjUvZFeSULKLrTFkAv3xr4aFQeSUrGSWcDt",
+    "cu": 3877
+  },
+  {
+    "step": "sig buffer tx 2",
+    "sig": "3UHh2NNaEhwtc5rCEq2MqyvNFr5G2ddx6JvHyWEa4wLmUtkwBxuGV3WhRYifFHhHsJFJWW2EajNVBiCXYD3gCkTx",
+    "link": "3UHh2NNaEhwtc5rCEq2MqyvNFr5G2ddx6JvHyWEa4wLmUtkwBxuGV3WhRYifFHhHsJFJWW2EajNVBiCXYD3gCkTx",
+    "cu": 3877
+  },
+  {
+    "step": "spend_from_buffer index 0",
+    "sig": "3gxE58mDSNXQviE8HPBQoDBTBaYj6KE6YYxXEqJTWNQGko7PpRSKNXWKa6MryBHbHjL6hEkFYT16t436BWRW58iG",
+    "link": "3gxE58mDSNXQviE8HPBQoDBTBaYj6KE6YYxXEqJTWNQGko7PpRSKNXWKa6MryBHbHjL6hEkFYT16t436BWRW58iG",
+    "cu": 124486,
+    "mode": "buffer",
+    "inlineTxBytesWouldBe": null
+  },
+  {
+    "step": "close sig buffer tx 0",
+    "sig": "5rjHCu9w6MYy4szT4PYe9mDkmJwJnba6CMCL8hxAgnfh1vR4LkCW33Bu7asj65JeyG1t3EEVBsTvAerL1nuXWKQd",
+    "link": "5rjHCu9w6MYy4szT4PYe9mDkmJwJnba6CMCL8hxAgnfh1vR4LkCW33Bu7asj65JeyG1t3EEVBsTvAerL1nuXWKQd",
+    "cu": 13120
+  },
+  {
+    "step": "close sig buffer tx 1",
+    "sig": "Y2i2v25ykDcmvjAHzrb9ez5XdeTcFB9yWvDpNnogucnY5y9t4VgCxHFAWPsZ4DXbgkSCe9fRreQNDoGttx7FE5R",
+    "link": "Y2i2v25ykDcmvjAHzrb9ez5XdeTcFB9yWvDpNnogucnY5y9t4VgCxHFAWPsZ4DXbgkSCe9fRreQNDoGttx7FE5R",
+    "cu": 3877
+  },
+  {
+    "step": "close sig buffer tx 2",
+    "sig": "3AeRwnFuH9msWhEaQhsSNaDpHin8uWtMLsCmok8VPPt64E279k7g9xR1gGbnqLynxRueMWXMjbBHp5TFzkkw62CY",
+    "link": "3AeRwnFuH9msWhEaQhsSNaDpHin8uWtMLsCmok8VPPt64E279k7g9xR1gGbnqLynxRueMWXMjbBHp5TFzkkw62CY",
+    "cu": 3877
+  },
+  {
+    "step": "close_from_buffer (depth=10)",
+    "sig": "2MDgcNXdwxrJV99TGqE6qPwCsmMGqnPcPRFjgD9QF4u4x3muVoc54FGyE1CNJ1gbr1GswC9DW1sMjrWQ9yR93ok2",
+    "link": "2MDgcNXdwxrJV99TGqE6qPwCsmMGqnPcPRFjgD9QF4u4x3muVoc54FGyE1CNJ1gbr1GswC9DW1sMjrWQ9yR93ok2",
+    "cu": 123654,
+    "mode": "buffer"
+  },
+  {
+    "step": "sweep throwaway owner -> provider wallet",
+    "swept": 48995000,
+    "ownerBefore": 49000000,
+    "ownerLeft": 0,
+    "sig": "5CxEqHUF9XovF1ttDxCnMpSF4oXePQ4Uh6LjMzk5HwUkajwAU2GPfS8X1ELSXHbBLwqJRBXtpQvKGWER6HgSR28Y",
+    "link": "5CxEqHUF9XovF1ttDxCnMpSF4oXePQ4Uh6LjMzk5HwUkajwAU2GPfS8X1ELSXHbBLwqJRBXtpQvKGWER6HgSR28Y"
+  }
+]

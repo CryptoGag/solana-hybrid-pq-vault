@@ -1,0 +1,22 @@
+[toolchain]
+anchor_version = "1.2.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+stateful_vault = "GaKVZ4SNZTMFq9VZoucn925aHCe6mVrT4PQjHK1AoP1b"
+
+[programs.localnet]
+stateful_vault = "GaKVZ4SNZTMFq9VZoucn925aHCe6mVrT4PQjHK1AoP1b"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cd app && RESULTS_FILE=${RESULTS_FILE:-../test-results-localnet.json} npx tsx --test tests/stateful-vault.anchor.ts"
+sim-test = "cd app && npx tsx --test tests/stateful-vault.spec.ts"
+
+[hooks]

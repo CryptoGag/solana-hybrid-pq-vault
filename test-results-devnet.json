@@ -1,0 +1,96 @@
+[
+  {
+    "step": "initialize(depth=4)",
+    "sig": "61ZoAh14byP11iJqmvFa3Wc822ixvATBT5QgJMysCpthKW1R42EDAALWdggDKHfNL5BNMVaJWTZz3zavrgudBjoa",
+    "link": "https://explorer.solana.com/tx/61ZoAh14byP11iJqmvFa3Wc822ixvATBT5QgJMysCpthKW1R42EDAALWdggDKHfNL5BNMVaJWTZz3zavrgudBjoa?cluster=devnet",
+    "cu": 10143,
+    "vaultState": "9XkiHnCcy4KyuwEbSRNJNxABtehowJBmV6zPZ94qDiZ2",
+    "vault": "94AFU2GD7pue9zeRfJRxnZXaQ2b6fbsHHUjHEJfbwgQ8"
+  },
+  {
+    "step": "deposit 0.02 SOL",
+    "sig": "Kp4jCritGF44ugDaL3ga7XJiU5hpRCQurcBY1wxUcE9BYFvajELBQRw3XWKUMQQmCd8Jge4Hskkmuq46onYo4BR",
+    "link": "https://explorer.solana.com/tx/Kp4jCritGF44ugDaL3ga7XJiU5hpRCQurcBY1wxUcE9BYFvajELBQRw3XWKUMQQmCd8Jge4Hskkmuq46onYo4BR?cluster=devnet",
+    "cu": 6864
+  },
+  {
+    "step": "spend index 0",
+    "sig": "4YUJ6Sca3jJW9K9BKs8ynq7EGPY2QbzjoXVit7gyiupWAiH8hvPN9aVbcF1HLZ7ovgfF2fj8skr74gNxPhUw6pQm",
+    "link": "https://explorer.solana.com/tx/4YUJ6Sca3jJW9K9BKs8ynq7EGPY2QbzjoXVit7gyiupWAiH8hvPN9aVbcF1HLZ7ovgfF2fj8skr74gNxPhUw6pQm?cluster=devnet",
+    "cu": 53067,
+    "mode": "inline",
+    "txBytes": 1157
+  },
+  {
+    "step": "replay index 0",
+    "rejected": true,
+    "error": "0x1773"
+  },
+  {
+    "step": "recover current_index",
+    "currentIndex": 1,
+    "maxSignatures": 16
+  },
+  {
+    "step": "spend index 1 (recovered keypair)",
+    "sig": "4NhZtvBQpX3X97UAFW8kVmGDurCJdB9PFtHJepVHLcYKWXSac49KVCmKfCdTHLWHTq8aiThE9jX2kBq9ScGfGzWK",
+    "link": "https://explorer.solana.com/tx/4NhZtvBQpX3X97UAFW8kVmGDurCJdB9PFtHJepVHLcYKWXSac49KVCmKfCdTHLWHTq8aiThE9jX2kBq9ScGfGzWK?cluster=devnet",
+    "cu": 60364,
+    "mode": "inline",
+    "txBytes": 1157
+  },
+  {
+    "step": "skip ahead index 5",
+    "rejected": true,
+    "error": "InvalidSignatureIndex"
+  },
+  {
+    "step": "destination substitution",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "close",
+    "sig": "2PTtDiNgQpgyhungJ5JEdqhboaV8UeXxRrVRPKyKLj2Szcd1HtNog9j5zG67U8V6LgPqijrCvxBeQHdvw7W6LXke",
+    "link": "https://explorer.solana.com/tx/2PTtDiNgQpgyhungJ5JEdqhboaV8UeXxRrVRPKyKLj2Szcd1HtNog9j5zG67U8V6LgPqijrCvxBeQHdvw7W6LXke?cluster=devnet",
+    "cu": 7590
+  },
+  {
+    "step": "initialize(depth=10)",
+    "sig": "34hgK6k5xGgF1KR5HJcCbFVmnYkibRN4bSGMWGTiXJyEoUtZpRJbmTZbVB7NyG1UczfTkP2jsTHQBpkqqmF9Na99",
+    "link": "https://explorer.solana.com/tx/34hgK6k5xGgF1KR5HJcCbFVmnYkibRN4bSGMWGTiXJyEoUtZpRJbmTZbVB7NyG1UczfTkP2jsTHQBpkqqmF9Na99?cluster=devnet",
+    "cu": 10143
+  },
+  {
+    "step": "deposit 0.01 SOL",
+    "sig": "4TGPY6A3E8BDs3mD2y9a1E6iRvbYziBy32WGUD4mX1JheLQ5vin6YnZqm6TLH5YK9N4NBunazzKRzeuYZqaPPifq",
+    "link": "https://explorer.solana.com/tx/4TGPY6A3E8BDs3mD2y9a1E6iRvbYziBy32WGUD4mX1JheLQ5vin6YnZqm6TLH5YK9N4NBunazzKRzeuYZqaPPifq?cluster=devnet",
+    "cu": 6864
+  },
+  {
+    "step": "sig buffer tx 0",
+    "sig": "5j8LQwFu6Y5pAR2ovqKfkMuhwfbGLkVaDx3YxrWYsVF681R4k1N3irxaJpG1JTeLbEckDYZnASHcggKKfQKp4JAx",
+    "link": "https://explorer.solana.com/tx/5j8LQwFu6Y5pAR2ovqKfkMuhwfbGLkVaDx3YxrWYsVF681R4k1N3irxaJpG1JTeLbEckDYZnASHcggKKfQKp4JAx?cluster=devnet",
+    "cu": 12858
+  },
+  {
+    "step": "sig buffer tx 1",
+    "sig": "5W3hJEz8nUKZH3fK9PDk66C6KxHnxAFLMH3g4TCWwqUnugwL3Y5gK8YbX24E7PosVhVNLZji8PbmYS2eHs8pNKV9",
+    "link": "https://explorer.solana.com/tx/5W3hJEz8nUKZH3fK9PDk66C6KxHnxAFLMH3g4TCWwqUnugwL3Y5gK8YbX24E7PosVhVNLZji8PbmYS2eHs8pNKV9?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "spend_from_buffer index 0",
+    "sig": "4HcnQKWG8G7YAbq4vFT4MGMbS9EqMscjW4ZMxL9uDfL48bFs3Pgu6eBqB19m928uZS9aYUWprK55asHmuzDCFmF5",
+    "link": "https://explorer.solana.com/tx/4HcnQKWG8G7YAbq4vFT4MGMbS9EqMscjW4ZMxL9uDfL48bFs3Pgu6eBqB19m928uZS9aYUWprK55asHmuzDCFmF5?cluster=devnet",
+    "cu": 56684,
+    "mode": "buffer",
+    "inlineTxBytesWouldBe": 1349
+  },
+  {
+    "step": "close(depth=10)",
+    "sig": "q9PKHK1nV8PEagZBRUBZEoRbDWmXgNseXTFCDa82iHiB7a7jxa5M9d7S7BqutZXVe7V9X46ZBAYZFfwxUxaiuxj",
+    "link": "https://explorer.solana.com/tx/q9PKHK1nV8PEagZBRUBZEoRbDWmXgNseXTFCDa82iHiB7a7jxa5M9d7S7BqutZXVe7V9X46ZBAYZFfwxUxaiuxj?cluster=devnet",
+    "cu": 7590
+  }
+]

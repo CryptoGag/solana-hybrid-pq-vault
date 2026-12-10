@@ -1,0 +1,219 @@
+[
+  {
+    "step": "initialize(depth=4)",
+    "sig": "2yG3EwaHevXVhZjvvP1QGcYTsame9eAktD4socgGXVVnFppYicj3wMABBmuY4ZkMMDSFd1UC5vjabbgsXnr6s7Yi",
+    "link": "https://explorer.solana.com/tx/2yG3EwaHevXVhZjvvP1QGcYTsame9eAktD4socgGXVVnFppYicj3wMABBmuY4ZkMMDSFd1UC5vjabbgsXnr6s7Yi?cluster=devnet",
+    "cu": 10297,
+    "vaultState": "7sq8f8yBF5Jx2KcdiLH6BHWRFP2kARTkHpnHMxWBK8ZV",
+    "vault": "9KFVKgeAeF9Yh9u7mMX1ySatTyw8KuJBMNtLyLZ9qzAp"
+  },
+  {
+    "step": "deposit below rent-exempt minimum",
+    "rejected": true,
+    "error": "VaultBelowRentExempt"
+  },
+  {
+    "step": "deposit 0.02 SOL",
+    "sig": "ugrdEAkRjKcavgQ6tXvYQLa4rxWnngcxqzFu4QFPejmh9Ev95F3Vu5KrBMv5FaoJ52NbRuXUQZYUMVWSjDS2hKQ",
+    "link": "https://explorer.solana.com/tx/ugrdEAkRjKcavgQ6tXvYQLa4rxWnngcxqzFu4QFPejmh9Ev95F3Vu5KrBMv5FaoJ52NbRuXUQZYUMVWSjDS2hKQ?cluster=devnet",
+    "cu": 7311
+  },
+  {
+    "step": "spend#0 sig buffer tx 0",
+    "sig": "3Zei2SuQiVQpN3HDFTrjix8tZRf63ViGJ3chFRRonxL1XLb9sPRkgfmLWhv44h7faxfNfViD13P5FJCNnQMdtBar",
+    "link": "https://explorer.solana.com/tx/3Zei2SuQiVQpN3HDFTrjix8tZRf63ViGJ3chFRRonxL1XLb9sPRkgfmLWhv44h7faxfNfViD13P5FJCNnQMdtBar?cluster=devnet",
+    "cu": 8383
+  },
+  {
+    "step": "spend#0 sig buffer tx 1",
+    "sig": "4hqTLRxxBZH7qhTCvWBisVmWmQGdTwRKC8yT7QbQ5jvoiLHUMHe9F7DA9BR8W132ZV9ChqY5xdWWSmux2iDRbDru",
+    "link": "https://explorer.solana.com/tx/4hqTLRxxBZH7qhTCvWBisVmWmQGdTwRKC8yT7QbQ5jvoiLHUMHe9F7DA9BR8W132ZV9ChqY5xdWWSmux2iDRbDru?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "spend#0 sig buffer tx 2",
+    "sig": "2Jr8raDU73BhddB41vLDdM8rKwPCG7iTFNBuXG3SxjTjBNJV5W6D8BB44e7fexLa59ki3R2suRZJ1pHxNTo3ne9Z",
+    "link": "https://explorer.solana.com/tx/2Jr8raDU73BhddB41vLDdM8rKwPCG7iTFNBuXG3SxjTjBNJV5W6D8BB44e7fexLa59ki3R2suRZJ1pHxNTo3ne9Z?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "spend#0 sig buffer tx 3",
+    "sig": "2f97UFTHB78UpzxVDTdfTjWbLxt348okB9vpyQSL2hotdzYq68RauoULCmVgiaKNNPpikyzKx3UEmE5xqPKxXdh2",
+    "link": "https://explorer.solana.com/tx/2f97UFTHB78UpzxVDTdfTjWbLxt348okB9vpyQSL2hotdzYq68RauoULCmVgiaKNNPpikyzKx3UEmE5xqPKxXdh2?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "spend index 0",
+    "sig": "2g9yghH1U2Cw4k6yyEK2RriqTYrBgeQM8q2FtS2k1ZUqtRGafBuuF7dQdRC3Qzrndhg13xaw9JawPWY4LkvPTGKG",
+    "link": "https://explorer.solana.com/tx/2g9yghH1U2Cw4k6yyEK2RriqTYrBgeQM8q2FtS2k1ZUqtRGafBuuF7dQdRC3Qzrndhg13xaw9JawPWY4LkvPTGKG?cluster=devnet",
+    "cu": 95320,
+    "mode": "buffer",
+    "sigBytes": 2274,
+    "inlineTxBytesWouldBe": null
+  },
+  {
+    "step": "replay index 0",
+    "rejected": true,
+    "error": "0x1773"
+  },
+  {
+    "step": "recover current_index",
+    "currentIndex": 1,
+    "maxSignatures": 16
+  },
+  {
+    "step": "spend index 1 (recovered keypair)",
+    "sig": "5E3FbhiYgNidJEUnDUnTcogeFXnrCHhR8EfmDFAv7KUfCRtQEg5pcFUjadt3XMkSL71uja2Zcx4HT7T5z8L8LBcb",
+    "link": "https://explorer.solana.com/tx/5E3FbhiYgNidJEUnDUnTcogeFXnrCHhR8EfmDFAv7KUfCRtQEg5pcFUjadt3XMkSL71uja2Zcx4HT7T5z8L8LBcb?cluster=devnet",
+    "cu": 100265,
+    "mode": "buffer",
+    "bufferTxs": 5
+  },
+  {
+    "step": "spend leaving dust (0 < remaining < rent min)",
+    "rejected": true,
+    "error": "VaultBelowRentExempt"
+  },
+  {
+    "step": "spend to fresh account below its rent minimum",
+    "rejected": true,
+    "error": "DestinationBelowRentExempt"
+  },
+  {
+    "step": "skip ahead index 5",
+    "rejected": true,
+    "error": "InvalidSignatureIndex"
+  },
+  {
+    "step": "destination substitution",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "cross-cluster signature (mainnet tag)",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "cross-program signature (other program id)",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "Ed25519-only close (owner signer, forged PQ sig)",
+    "rejected": true,
+    "error": "InvalidSignature"
+  },
+  {
+    "step": "close sig buffer tx 0",
+    "sig": "5vZsuqVtCJtjB57YpnPARzMgBKg3pjtg8PQL6LLGVsc5S29YH4sKyPu7ygmbNS1WwpsRduGEp7vRVHFRFtgYwtV1",
+    "link": "https://explorer.solana.com/tx/5vZsuqVtCJtjB57YpnPARzMgBKg3pjtg8PQL6LLGVsc5S29YH4sKyPu7ygmbNS1WwpsRduGEp7vRVHFRFtgYwtV1?cluster=devnet",
+    "cu": 3513
+  },
+  {
+    "step": "close sig buffer tx 1",
+    "sig": "2UyLHjyAy691vrzYgjnSYAzk4LmSMjdEZf4rDEH59LZrXaQzpFogTqLExmHLGRFXcuG6xp2NkFQEo5anAPvb6zgi",
+    "link": "https://explorer.solana.com/tx/2UyLHjyAy691vrzYgjnSYAzk4LmSMjdEZf4rDEH59LZrXaQzpFogTqLExmHLGRFXcuG6xp2NkFQEo5anAPvb6zgi?cluster=devnet",
+    "cu": 8383
+  },
+  {
+    "step": "close sig buffer tx 2",
+    "sig": "5nDRonK59k1JVhJg4EoupaC3U25aMuB3gScsKBwn5EqUKpmhrVv1KckhZz4dWxJNMJ1eM7i5AFSfi36nkWDRNAWr",
+    "link": "https://explorer.solana.com/tx/5nDRonK59k1JVhJg4EoupaC3U25aMuB3gScsKBwn5EqUKpmhrVv1KckhZz4dWxJNMJ1eM7i5AFSfi36nkWDRNAWr?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "close sig buffer tx 3",
+    "sig": "4aGTJDumwZsCQUNRWcactSMV4pfC7ZzX66G5up1YRZpcfwuyXphbTwFz3CFo8LCbPRSKfZ6vJsjsdC8XZEvGhwJ2",
+    "link": "https://explorer.solana.com/tx/4aGTJDumwZsCQUNRWcactSMV4pfC7ZzX66G5up1YRZpcfwuyXphbTwFz3CFo8LCbPRSKfZ6vJsjsdC8XZEvGhwJ2?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "close sig buffer tx 4",
+    "sig": "4raCb3UXbqwwft9rDtpovGCYJxd7GAhUL1etYjU2ZDXRmYCBZYmNAweXEmRoiyCYfsvnS6fpkqV1dzwffbB1ETW7",
+    "link": "https://explorer.solana.com/tx/4raCb3UXbqwwft9rDtpovGCYJxd7GAhUL1etYjU2ZDXRmYCBZYmNAweXEmRoiyCYfsvnS6fpkqV1dzwffbB1ETW7?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "close with PQ signature (index 2)",
+    "sig": "AEqAWDqLUbdNaiRyA1PGSBwZZeNMRKvxQ7ZBWfoLcobw3fkw5TYqiL92KWAhDVrr5FFM33JNgAD8RdbLvnFnX1C",
+    "link": "https://explorer.solana.com/tx/AEqAWDqLUbdNaiRyA1PGSBwZZeNMRKvxQ7ZBWfoLcobw3fkw5TYqiL92KWAhDVrr5FFM33JNgAD8RdbLvnFnX1C?cluster=devnet",
+    "cu": 97048,
+    "mode": "buffer"
+  },
+  {
+    "step": "initialize(depth=10)",
+    "sig": "62Tb1dS5AhTk463x4deruaWzVmahfRShRuttcAYqgjKhWbs7X1LEgj5Mm86ji2hsZy5WQfZBhPeQKMRALycfUBf6",
+    "link": "https://explorer.solana.com/tx/62Tb1dS5AhTk463x4deruaWzVmahfRShRuttcAYqgjKhWbs7X1LEgj5Mm86ji2hsZy5WQfZBhPeQKMRALycfUBf6?cluster=devnet",
+    "cu": 14797
+  },
+  {
+    "step": "deposit 0.01 SOL",
+    "sig": "3bsy8UYTC2pDcPEcjNd8Tw29P86UZCk5jGHp1VB191FRAXfPwqX4iDPhyJWdtQXSWn3tfipASqbUHqUHLQzPMWVz",
+    "link": "https://explorer.solana.com/tx/3bsy8UYTC2pDcPEcjNd8Tw29P86UZCk5jGHp1VB191FRAXfPwqX4iDPhyJWdtQXSWn3tfipASqbUHqUHLQzPMWVz?cluster=devnet",
+    "cu": 7311
+  },
+  {
+    "step": "sig buffer tx 0",
+    "sig": "3VQeg11yaLH7JaemhDbAJofgvkM12Xs7GJDu8afWUPJhRxoENxPM6zHpjy4iyQ2LibD9egvDJ6KkNYogPTaXYfXG",
+    "link": "https://explorer.solana.com/tx/3VQeg11yaLH7JaemhDbAJofgvkM12Xs7GJDu8afWUPJhRxoENxPM6zHpjy4iyQ2LibD9egvDJ6KkNYogPTaXYfXG?cluster=devnet",
+    "cu": 6883
+  },
+  {
+    "step": "sig buffer tx 1",
+    "sig": "35tWiyGbSrNUYdGxWpAUkhx2PUQTmeEQQDWfXhJswJXJqstTEL4DkaQbsadLBLFUXvxJFCVWWK1Qs4xEVdTKuWBn",
+    "link": "https://explorer.solana.com/tx/35tWiyGbSrNUYdGxWpAUkhx2PUQTmeEQQDWfXhJswJXJqstTEL4DkaQbsadLBLFUXvxJFCVWWK1Qs4xEVdTKuWBn?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "sig buffer tx 2",
+    "sig": "214zFG4AhvCNMFCsb3a8Q9ERehBkqUJHcgbyvAbGaBbv5vmENQpB9HqWdWsR8JYRo4KsnzZCMKe1kGALLE2E3Ahs",
+    "link": "https://explorer.solana.com/tx/214zFG4AhvCNMFCsb3a8Q9ERehBkqUJHcgbyvAbGaBbv5vmENQpB9HqWdWsR8JYRo4KsnzZCMKe1kGALLE2E3Ahs?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "sig buffer tx 3",
+    "sig": "4Gd5rPfucQSsRWdMcaqutsZ4NaWA6pnnidi7weaUb2bx2n6KXnxH7ztoQPbCbRARF5NjT7tzaLwxCi9zb34Bb65U",
+    "link": "https://explorer.solana.com/tx/4Gd5rPfucQSsRWdMcaqutsZ4NaWA6pnnidi7weaUb2bx2n6KXnxH7ztoQPbCbRARF5NjT7tzaLwxCi9zb34Bb65U?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "spend_from_buffer index 0",
+    "sig": "jqeHotbPurVM9vhPgsVSwsbZP1wMUqszfJP4EcWRcGDKDdzvbqdbJDYosQrWhFt7EAouUeCiUQFt68UUjcXsG2Z",
+    "link": "https://explorer.solana.com/tx/jqeHotbPurVM9vhPgsVSwsbZP1wMUqszfJP4EcWRcGDKDdzvbqdbJDYosQrWhFt7EAouUeCiUQFt68UUjcXsG2Z?cluster=devnet",
+    "cu": 103921,
+    "mode": "buffer",
+    "inlineTxBytesWouldBe": null
+  },
+  {
+    "step": "close sig buffer tx 0",
+    "sig": "4Tz6PsZbC6mbVDsYLL5fe9TMBpLhDLG2NPw9QYMviYgDmPv7WEiX19ztUknoWyWt4SmJaaotuo8fjy7zdwXd6YBY",
+    "link": "https://explorer.solana.com/tx/4Tz6PsZbC6mbVDsYLL5fe9TMBpLhDLG2NPw9QYMviYgDmPv7WEiX19ztUknoWyWt4SmJaaotuo8fjy7zdwXd6YBY?cluster=devnet",
+    "cu": 6883
+  },
+  {
+    "step": "close sig buffer tx 1",
+    "sig": "61WW8iZooJSYL89WZNZcFma8RqeR5GRsuwDQTcpFq9qrtFiWbAP4XJ3vB58V9JH4BmVaJGgeoCx4Dp6bKwvThXwJ",
+    "link": "https://explorer.solana.com/tx/61WW8iZooJSYL89WZNZcFma8RqeR5GRsuwDQTcpFq9qrtFiWbAP4XJ3vB58V9JH4BmVaJGgeoCx4Dp6bKwvThXwJ?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "close sig buffer tx 2",
+    "sig": "3oZcWwRZrw1L6UFaPCsB819h9chieLCqkkMq5VchpaXhSNTSb2f7JuQUNsPJ7k4GBjQYUvpKaxnDB2VAmDCyXDdd",
+    "link": "https://explorer.solana.com/tx/3oZcWwRZrw1L6UFaPCsB819h9chieLCqkkMq5VchpaXhSNTSb2f7JuQUNsPJ7k4GBjQYUvpKaxnDB2VAmDCyXDdd?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "close sig buffer tx 3",
+    "sig": "3LV21BbrU42zwS8NnKfGEbXoewNrEBH94h5KXCAsT2MrHTx6872JeKHWNrULEhCg6vgV2yQUKM638oJbPs858rui",
+    "link": "https://explorer.solana.com/tx/3LV21BbrU42zwS8NnKfGEbXoewNrEBH94h5KXCAsT2MrHTx6872JeKHWNrULEhCg6vgV2yQUKM638oJbPs858rui?cluster=devnet",
+    "cu": 3877
+  },
+  {
+    "step": "close_from_buffer (depth=10)",
+    "sig": "3E6EeUeHoS9UPt2zkqQmpZHTep77cJjyah8yQrSZ8NNg9C1nyuCkAZMgf3auwVaRDPzfJyExnds2zJW926AR36YU",
+    "link": "https://explorer.solana.com/tx/3E6EeUeHoS9UPt2zkqQmpZHTep77cJjyah8yQrSZ8NNg9C1nyuCkAZMgf3auwVaRDPzfJyExnds2zJW926AR36YU?cluster=devnet",
+    "cu": 100696,
+    "mode": "buffer"
+  }
+]

@@ -1,0 +1,38 @@
+[package]
+name = "stateful-vault"
+version = "0.1.0"
+description = "Stateful Post-Quantum (SHRINCS-style) Solana Vault using Anchor"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "stateful_vault"
+
+[features]
+default = ["wots-v3", "cluster-devnet"]
+# Cluster tag bound into every signed message (exactly one). Local tests:
+#   anchor build -- --no-default-features --features wots-v3,cluster-localnet
+cluster-devnet = []
+cluster-mainnet = []
+cluster-testnet = []
+cluster-localnet = []
+# In-house WOTS+/XMSS-128 verifier. Add e.g. `hashsigs = ["dep:hashsigs-rs"]` later
+# and select it in verifier.rs to swap schemes.
+wots-v2 = []
+# Default: n=32 WOTS+ with public seed + ADRS tweaks (128-bit PQ).
+wots-v3 = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = "1.2.2"
+# sol_sha256 syscall on-chain, sha2 fallback off-chain (same digests)
+solana-sha256-hasher = "3.1.0"
+# secp256k1_recover syscall (classical half of the hybrid signature)
+solana-secp256k1-recover = "3.3.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(feature, values("anchor-debug", "custom-heap", "custom-panic"))'] }

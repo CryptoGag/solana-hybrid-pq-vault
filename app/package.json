@@ -1,0 +1,23 @@
+{
+  "name": "solana-hybrid-pq-vault-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "simulate": "tsx ./src/demo-simulation.ts",
+    "devnet": "tsx ./src/demo-devnet.ts",
+    "test": "tsx --test tests/stateful-vault.spec.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "^1.2.2",
+    "@noble/curves": "1.9.7",
+    "@solana/web3.js": "^1.99.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3"
+  }
+}
