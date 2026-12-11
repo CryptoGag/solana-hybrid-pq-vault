@@ -183,6 +183,35 @@ Read this before drawing conclusions from the demo. This is a working prototype 
 - **Classical schemes are classical.** Neither Ed25519 nor secp256k1 resists a quantum attacker; their job is to cover a bug in the new PQ code. secp256k1 mode exists to mirror the Bitcoin demo; on Solana Ed25519Owner is cheaper and simpler.
 - The signature buffer is addressed by `(vault_state, payer)` and is untrusted bytes; a malicious payer can only waste their own rent.
 
+## Android client (Solana Seeker)
+
+`mobile/` is an Expo / React Native app for the Solana Seeker. It creates an Ed25519Owner vault, deposits SOL, spends with a hybrid WOTS+ signature plus the owner's Ed25519 signature, shows remaining spends, and closes the vault. The on-chain program is the immutable Devnet deployment `GaKVZ4SNZTMFq9VZoucn925aHCe6mVrT4PQjHK1AoP1b`. The app does not support secp256k1: the Seeker's Seed Vault holds Ed25519 keys.
+
+The app hardcodes the Devnet RPC and refuses to sign or send unless the genesis hash is `EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG`. Owner signatures go through Solana Mobile Wallet Adapter, so the wallet key stays in the Seed Vault. The WOTS+ seed is generated on the phone and stored with `expo-secure-store`, which encrypts it with a key kept in the Android Keystore. No seed is compiled into the app.
+
+### Install the debug APK on a Seeker
+
+1. Build `mobile/android/app/build/outputs/apk/debug/app-debug.apk` (see `mobile/README.md`) or use the debug APK attached to the pull request.
+2. On the Seeker, enable install from your computer: Settings → System → Developer options → USB debugging. A Seeker is a normal Android phone for sideloading.
+3. Connect the phone and run `adb install -r app-debug.apk`. If Play Protect blocks the debug signature, allow the install for this app.
+4. Open **Hybrid PQ Vault**. Connect the Seed Vault wallet when asked. Approve only on Devnet. The wallet will prompt once per transaction; a spend or close is several approvals because the WOTS+ signature is uploaded through the on-chain buffer.
+
+The debug APK is signed with the Android debug keystore. It is for development on Devnet, not a Play Store build.
+
+### Back up the seed
+
+The WOTS+ seed is 32 random bytes, separate from the Seed Vault key. After creating a vault, open **Seed backup**, write the hex seed on paper, and keep that paper offline. The copy in the Android Keystore is encrypted, and it disappears with the phone. Do not screenshot the seed into a cloud photo backup, and do not put the paper next to a copy of another device's leaf journal.
+
+To move a vault to a new phone you need that seed **and** a leaf index that is not behind the chain. The app can sync a restored phone forward only after you explicitly accept that this phone never signed the current leaf and that no other device has a signature still in flight. It will not do that by itself.
+
+### Risks of the stateful one-time keys
+
+Each WOTS+ leaf may sign exactly one message. The program stores `current_index` and will not accept a leaf twice, but a signature that was created and never landed (a crash, a dropped transaction, a second phone) still reveals hash-chain material if a different message is signed with the same leaf.
+
+The app writes the next leaf index, and the hash of the exact message, to the Keystore **before** it produces a WOTS+ signature. A retry of that same message is safe, because WOTS+ is deterministic. A different amount, destination, or action at that leaf is refused. Before every signature the app reads `current_index` from Devnet and refuses to sign if the local index is behind it, which is what an old backup looks like. The last leaf of the tree is only used for close.
+
+Use one phone per vault. This is experimental, unaudited cryptography. Devnet only. Do not put mainnet funds in it.
+
 ## Prior art and references
 
 - **Dean Little, [solana-winternitz-vault](https://github.com/deanmlittle/solana-winternitz-vault)** (announced January 2025 on [X](https://x.com/deanmlittle/status/1875252002160308634)): a Winternitz one-time-signature, quantum-resistant lamports vault on Solana, plus the [solana-winternitz](https://github.com/deanmlittle/solana-winternitz) library. It predates this project and covers the same core idea (hash-based OTS guarding SOL in a program). What this repository adds is the stateful Merkle tree of many leaves with an on-chain index, and the hybrid PQ + classical (secp256k1 or Ed25519 owner) authorization.
@@ -195,6 +224,7 @@ Read this before drawing conclusions from the demo. This is a working prototype 
 programs/stateful-vault/src/   Anchor program: lib.rs, classical.rs, verifier.rs, wots_v3.rs, wots_v2.rs, message.rs, pq_hash.rs
 app/src/                       TS client, signer (pq-signer.ts, classical.ts), one-time-key guard (index-guard.ts), simulator, demos
 app/tests/                     spec tests (simulator) and on-chain tests (localnet / Devnet)
+mobile/                        Android (Expo) Seeker client: WOTS+ signer, MWA, Keystore seed, Devnet-only UI
 scripts/                       local-test.sh, devnet-e2e.sh
 BUILD_NOTES.md                 build notes and layout history
 test-results-*.json            recorded Devnet / localnet runs (public keys and tx signatures only)
