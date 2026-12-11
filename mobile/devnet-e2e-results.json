@@ -1,0 +1,33 @@
+{
+  "cluster": "devnet",
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "expectedGenesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "programId": "GaKVZ4SNZTMFq9VZoucn925aHCe6mVrT4PQjHK1AoP1b",
+  "owner": "BTi9znsjSJQNpfYZmjpnUUfKiRMxkxJw1iN782UQACF",
+  "vaultState": "BxLoM9aHfZHKQLW3PcfekvszXp9my8Rs8MNXmMZ1jrs4",
+  "vault": "2zL3Z5Jf4ARPAbErPurGo5N3vaqN5XHVAKsJPVQKxvd1",
+  "depth": 4,
+  "classicalKind": "ed25519Owner",
+  "runner": "node-mobile-modules",
+  "note": "Ed25519 owner signed by an in-memory keypair. The phone build sends the same transactions through Mobile Wallet Adapter. No seed is included.",
+  "initialize": "fBcQYVWWabY6fZDrLNSLrJGVc3xjYbrv63qGmndZHNfTNa18g9mkzNYnjdCviASBMgVeTSW82EBBiZsK7YvRZtC",
+  "deposit": "2UFkNPexJP55QGhVm3J8Jks6oyWp4oGgJctbp47NZzqowkXR8wWYED7Jpdb8mpj1CDM1qWv47VVcAx3MwmNxEkiW",
+  "spend": {
+    "usedIndex": 0,
+    "bufferTxs": [
+      "PND7HSfUPvs4k12sfv41j69v3tn2YS5z4nxqLa8LAdpKNPA2bhdYKwgcT167HRtop9BgPgNFjpfu51DZLGy2pai",
+      "53FKAXjLtaFPrb6xRmE4iVJBnPqCESNbbMBPvwgM5xpEhsQYYJ5JzKiChkif5n2RLN8PvPUgmyHQzfJ2fJp7HvTv",
+      "4z9kdxpmkPkjj7Esp8Svy3EMyPkrAWXiondLQGeSXGSPuAABUnc8aiWVZJ8QSofXx4ro4Af2HYNny7dGGQXUKikC"
+    ],
+    "txSignature": "32CiB8jLfjhxrq3dbCxy73b6Wv6o4RLTMeCSGvr2iuVoHvyZZrN5jhWMfNeEE4vS5zKGKteGSkN8vGsdAUV4WcjT"
+  },
+  "close": {
+    "usedIndex": 1,
+    "bufferTxs": [
+      "57NzQPsVZEvR3X7cJjkMYMd6E27NMncGyMzTdDYNsH8A9KCWwKwkdGew4FheEdANbKiqzzoTr2e53CRHVRsKbfTc",
+      "5YvBvQqeWvPrrzqViwgwesEK59ZPEzwHmwnwQtoyEuwASgjVDBtS2rzcb8yVnSnq78gfp9ciEiLLj3upzmSqSkum",
+      "aLKhEUipxyqoew2yzKBgSpeRSVRzT3gkJYE8uZNVsB564dsdGtsrynqQtJDFqfwhi1ZWoGqptfr6DyFx2bQYxmJ"
+    ],
+    "txSignature": "2EHSckRPFUfHat8VzsSMnNSH1VdMLSz5fp8WivsJWanooKr8dTJsJYzJG1XidbpYTE4xkuz57MSNKLEEtX9ZY6sk"
+  }
+}
